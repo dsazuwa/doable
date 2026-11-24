@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 
 import { isDateKey } from '@/lib/dates';
 import { createClient } from '@/lib/supabase/server';
+import type { PlannerDefaults } from '@/lib/types';
 
 type TaskInput = {
   title: string;
@@ -125,6 +126,33 @@ export async function deleteScheduledTask(id: string) {
     .eq('owner_id', session.userId);
 
   if (error) return 'Unable to delete this task.';
+
+  refresh();
+}
+
+export async function adjustDailySplit(
+  date: string,
+  targetMinutes: number,
+  categories: PlannerDefaults['categories'],
+) {
+  if (!isDateKey(date)) return 'Choose a valid date.';
+
+  const session = await getScheduleSession();
+  if (!session) return 'Unable to verify your session.';
+
+  const { error } = await session.supabase
+    .schema('daily_focus')
+    .rpc('adjust_daily_split', {
+      p_date: date,
+      p_target_minutes: targetMinutes,
+      p_categories: categories,
+    });
+
+  if (error?.code === 'P0002')
+    return 'Set up your planner before adjusting this day.';
+  if (error?.message === 'Cannot remove a category referenced by a saved block')
+    return 'This split removes a category used by a scheduled task. Keep that category or move those tasks first.';
+  if (error) return 'Unable to save this day’s split.';
 
   refresh();
 }

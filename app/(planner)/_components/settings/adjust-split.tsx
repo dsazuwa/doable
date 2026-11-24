@@ -3,6 +3,7 @@
 import { ArrowRight, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import { useId, useState, type SubmitEvent } from 'react';
 
+import { adjustDailySplit } from '@/app/actions/schedule';
 import { Button } from '@/components/ui/button';
 import {
   Field,
@@ -27,8 +28,10 @@ import { usePlannerDefaults } from '../planner-defaults-provider';
 import { TotalAllocation } from './total-allocation';
 
 export default function AdjustSplitDialog({
+  date,
   summary,
 }: {
+  date: string;
   summary: DailySummaryData;
 }) {
   const result = usePlannerDefaults();
@@ -47,7 +50,8 @@ export default function AdjustSplitDialog({
       ? ''
       : String(summary.targetMinutes / 60);
   const [targetHours, setTargetHours] = useState(initialTargetHours);
-  const [feedback, setFeedback] = useState<'unbalanced' | 'ready'>();
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const formId = useId();
   const allocatedHours = split.reduce(
     (total, category) => total + Number(category.hours),
@@ -59,6 +63,8 @@ export default function AdjustSplitDialog({
     allocatedHours === Number(targetHours);
 
   function changeOpen(nextOpen: boolean) {
+    if (saving) return;
+
     if (nextOpen) {
       setSplit(
         summary.rows.map(({ category, allocatedMinutes }) => ({
@@ -67,23 +73,69 @@ export default function AdjustSplitDialog({
         })),
       );
       setTargetHours(initialTargetHours);
-      setFeedback(undefined);
+      setError('');
     }
 
     setOpen(nextOpen);
   }
 
-  function submitForm(event: SubmitEvent<HTMLFormElement>) {
+  async function submitForm(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFeedback(balanced ? 'ready' : 'unbalanced');
+    if (saving) return;
+
+    if (!balanced) {
+      setError('Allocate the full daily target across the categories.');
+      return;
+    }
+
+    const targetMinutes = Number(targetHours) * 60;
+    const categories = split.map(({ hours, ...category }) => ({
+      ...category,
+      minutes: Number(hours) * 60,
+    }));
+
+    const unchanged =
+      targetMinutes === summary.targetMinutes &&
+      categories.length === summary.rows.length &&
+      categories.every((category, index) => {
+        const row = summary.rows[index];
+        return (
+          category.id === row.category.id &&
+          category.name === row.category.name &&
+          category.color === row.category.color &&
+          category.icon === row.category.icon &&
+          category.minutes === row.allocatedMinutes
+        );
+      });
+
+    if (unchanged) {
+      setOpen(false);
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+
+    try {
+      const error = await adjustDailySplit(date, targetMinutes, categories);
+      if (error) {
+        setError(error);
+        return;
+      }
+      setOpen(false);
+    } catch {
+      setError('Unable to save this day’s split.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <ResponsiveDialog
       open={open}
       onOpenChange={changeOpen}
-      title="Adjust today's plan"
-      description="Set today's target and choose how to spend it. Rebuilding replaces today's tasks, notes, and progress."
+      title='Adjust day plan'
+      description='Set a target for this day and divide it among your categories. Your scheduled tasks stay in place.'
       trigger={
         <Button
           type='button'
@@ -91,7 +143,7 @@ export default function AdjustSplitDialog({
           className='w-full flex-wrap gap-2 text-xs'
         >
           <SlidersHorizontal className='size-3.5' aria-hidden='true' />
-          Adjust today&apos;s plan
+          Adjust day plan
           <ArrowUpRight className='size-3.5' aria-hidden='true' />
         </Button>
       }
@@ -100,13 +152,14 @@ export default function AdjustSplitDialog({
           <Button
             type='button'
             variant='outline'
+            disabled={saving}
             onClick={() => changeOpen(false)}
           >
             Cancel
           </Button>
 
-          <Button type='submit' form={formId}>
-            Build day plan
+          <Button type='submit' form={formId} disabled={saving}>
+            {saving ? 'Saving…' : 'Save changes'}
             <ArrowRight aria-hidden='true' />
           </Button>
         </>
@@ -115,6 +168,8 @@ export default function AdjustSplitDialog({
       <form
         id={formId}
         className='grid gap-6'
+        inert={saving}
+        aria-busy={saving}
         onKeyDown={focusNextFieldOnEnter}
         onSubmit={submitForm}
       >
@@ -134,7 +189,7 @@ export default function AdjustSplitDialog({
             value={targetHours}
             onChange={(event) => {
               setTargetHours(event.target.value);
-              setFeedback(undefined);
+              setError('');
             }}
             required
           />
@@ -157,7 +212,7 @@ export default function AdjustSplitDialog({
             onClick={() => {
               setSplit(defaultSplit);
               if (defaults) setTargetHours(String(defaults.targetMinutes / 60));
-              setFeedback(undefined);
+              setError('');
             }}
           >
             Use my default categories &amp; split
@@ -202,7 +257,7 @@ export default function AdjustSplitDialog({
                             item.id === category.id ? { ...item, hours } : item,
                           ),
                         );
-                        setFeedback(undefined);
+                        setError('');
                       }}
                       required
                     />
@@ -223,17 +278,7 @@ export default function AdjustSplitDialog({
           />
         </FieldSet>
 
-        {feedback === 'unbalanced' && (
-          <FieldError>
-            Allocate the full daily target across the categories.
-          </FieldError>
-        )}
-
-        {feedback === 'ready' && (
-          <p role='status' className='text-muted-foreground text-sm'>
-            Your split matches the target. Day plan generation is still pending.
-          </p>
-        )}
+        <FieldError>{error}</FieldError>
       </form>
     </ResponsiveDialog>
   );

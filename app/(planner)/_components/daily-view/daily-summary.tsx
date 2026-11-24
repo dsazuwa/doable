@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
 import { CategoryIcon } from '../category-icon';
 
 type DailySummaryProps = {
+  date: string;
   summary: DailySummaryData;
 };
 
-export default function DailySummary({ summary }: DailySummaryProps) {
+export default function DailySummary({ date, summary }: DailySummaryProps) {
   const { rows, plannedMinutes: totalPlanned, targetMinutes } = summary;
 
   return (
@@ -37,7 +38,9 @@ export default function DailySummary({ summary }: DailySummaryProps) {
           targetMinutes={targetMinutes}
         />
 
-        {targetMinutes !== undefined && <AdjustSplitDialog summary={summary} />}
+        {targetMinutes !== undefined && (
+          <AdjustSplitDialog date={date} summary={summary} />
+        )}
       </CardContent>
     </Card>
   );

@@ -98,7 +98,7 @@ export default function DailyContent({
         {needsSetup ? (
           <PlannerSetupCard />
         ) : (
-          <DailySummary key={plan.date} summary={summary} />
+          <DailySummary key={plan.date} date={plan.date} summary={summary} />
         )}
 
         <MotivationCard />
