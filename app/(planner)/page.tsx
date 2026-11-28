@@ -10,6 +10,7 @@ import {
   isDateKey,
   isMonthKey,
   isValidTimeZone,
+  resolvePlannerTimezone,
 } from '@/lib/dates';
 import {
   getDailySchedule,
@@ -32,10 +33,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
     'data' in defaultsResult ? defaultsResult.data?.timezone : undefined;
   const browserTimezone = cookieStore.get(BROWSER_TIME_ZONE_COOKIE)?.value;
   const hasAccountTimezone = isValidTimeZone(accountTimezone);
-  const browserFallback = isValidTimeZone(browserTimezone)
-    ? browserTimezone
-    : 'UTC';
-  const timezone = hasAccountTimezone ? accountTimezone : browserFallback;
+  const timezone = resolvePlannerTimezone(accountTimezone, browserTimezone);
   const today = getDateKey(new Date(), timezone);
 
   if (date !== undefined) {

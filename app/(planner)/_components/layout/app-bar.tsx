@@ -1,20 +1,23 @@
 import Logo from '@/components/logo';
 import ChangeDefaultsDialog from '../settings/change-defaults';
 import LogoutButton from './logout-button';
+import PlannerNav from './planner-nav';
 import ThemeToggle from './theme-toggle';
 
-export default function AppBar() {
+export default function AppBar({ currentMonth }: { currentMonth: string }) {
   return (
-    <header className='border-border flex min-h-16 w-full border-b border-solid sm:h-16'>
-      <div className='container mx-auto flex items-center px-4 max-sm:flex-wrap max-sm:gap-2 max-sm:py-2'>
-        <div className='flex flex-1'>
+    <header className='border-border border-b'>
+      <div className='mx-auto grid w-full grid-cols-[1fr_auto] items-center sm:container sm:min-h-16 sm:grid-cols-[1fr_auto_auto] sm:gap-3 sm:px-4'>
+        <div className='flex min-w-0 max-sm:p-3'>
           <Logo />
         </div>
 
-        <div className='flex items-center gap-1'>
-          <ThemeToggle />
+        <PlannerNav currentMonth={currentMonth} />
 
+        <div className='flex items-center gap-1 max-sm:pr-3 sm:border-l sm:pl-3'>
           <ChangeDefaultsDialog />
+
+          <ThemeToggle />
 
           <LogoutButton />
         </div>

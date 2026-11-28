@@ -16,6 +16,14 @@ export function isValidTimeZone(
   }
 }
 
+export function resolvePlannerTimezone(
+  accountTimezone: string | undefined,
+  browserTimezone: string | undefined,
+): string {
+  if (isValidTimeZone(accountTimezone)) return accountTimezone;
+  return isValidTimeZone(browserTimezone) ? browserTimezone : 'UTC';
+}
+
 /** Convert an instant to a date key in the planner's timezone. */
 export function getDateKey(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
