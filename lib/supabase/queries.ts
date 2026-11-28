@@ -85,18 +85,22 @@ export async function getDailySchedule(
     .rpc('get_daily_schedule', { p_date: date })
     .maybeSingle<DailyScheduleRow>();
 
-  if (error) return { error: "Unable to load this day's schedule." };
-  if (!data) return { data: undefined };
+  const loadError = "Unable to load this day's schedule.";
+  if (error) return { error: loadError };
 
-  const plan = data.plan
-    ? {
-        id: data.plan.id,
-        date: data.plan.date,
-        timezone: data.plan.timezone,
-        categories: data.plan.categories,
-        targetMinutes: data.plan.target_minutes,
-      }
-    : undefined;
+  // The RPC returns zero rows when the selected day has no saved plan.
+  if (!data) return { data: { plan: undefined, tasks: [] } };
+
+  if (!data.plan || !Array.isArray(data.tasks))
+    return { error: loadError };
+
+  const plan = {
+    id: data.plan.id,
+    date: data.plan.date,
+    timezone: data.plan.timezone,
+    categories: data.plan.categories,
+    targetMinutes: data.plan.target_minutes,
+  };
 
   const tasks: Task[] = data.tasks.map((row) => ({
     id: row.id,

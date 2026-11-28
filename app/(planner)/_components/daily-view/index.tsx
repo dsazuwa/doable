@@ -1,9 +1,9 @@
-import DayPicker from '../date-navigation/day-picker';
-import DateToolbar from '../date-navigation/date-toolbar';
-import { addDays, MIN_DATE } from '@/lib/dates';
 import { getDailySummary } from '@/lib/daily-summary';
-import { Button } from '@/components/ui/button';
+import { addDays, MIN_DATE } from '@/lib/dates';
 import type { DailyPlanSnapshot, Task } from '@/lib/types';
+import DateToolbar from '../date-navigation/date-toolbar';
+import DayPicker from '../date-navigation/day-picker';
+import LoadError from '../load-error';
 import { usePlannerDefaults } from '../planner-defaults-provider';
 
 import DailyContent from './daily-content';
@@ -65,15 +65,7 @@ export default function DailyView({
       />
 
       {loadError ? (
-        <div className='space-y-2'>
-          <p role='status' className='text-destructive text-sm'>
-            {loadError}
-          </p>
-
-          <Button variant='outline' onClick={onRetry}>
-            Try again
-          </Button>
-        </div>
+        <LoadError message={loadError} onRetry={onRetry} />
       ) : (
         <>
           <DayStats summary={summary} />

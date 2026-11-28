@@ -1,10 +1,10 @@
 import Check from 'lucide-react/icons/check';
 
-import { Button } from '@/components/ui/button';
 import { MIN_DATE, parseDateKey } from '@/lib/dates';
 import type { PlanSummaryByMonth } from '@/lib/types';
 import DateToolbar from '../date-navigation/date-toolbar';
 import MonthPicker from '../date-navigation/month-picker';
+import LoadError from '../load-error';
 import CalendarPanel from './calendar-panel';
 import MonthStats from './month-stats';
 
@@ -69,15 +69,10 @@ export default function CalendarView({
           />
         </>
       ) : (
-        <div className='flex items-center gap-3'>
-          <p role='alert' className='text-destructive'>
-            Unable to load the selected month.
-          </p>
-
-          <Button type='button' variant='outline' size='sm' onClick={onRetry}>
-            Retry
-          </Button>
-        </div>
+        <LoadError
+          message='Unable to load the selected month.'
+          onRetry={onRetry}
+        />
       )}
     </>
   );

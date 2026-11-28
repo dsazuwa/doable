@@ -58,10 +58,7 @@ export default function PlannerViews({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent
-        value='daily-view'
-        className='border-border py-planner gap-planner flex flex-col border-t border-solid'
-      >
+      <TabsContent value='daily-view' className='gap-planner flex flex-col'>
         {dailySchedule && (
           <DailyView
             selectedDate={selectedDate}
@@ -74,10 +71,7 @@ export default function PlannerViews({
         )}
       </TabsContent>
 
-      <TabsContent
-        value='calendar-view'
-        className='border-border py-planner gap-planner flex flex-col border-t border-solid'
-      >
+      <TabsContent value='calendar-view' className='gap-planner flex flex-col'>
         {selectedMonth && (
           <CalendarView
             month={selectedMonth}
