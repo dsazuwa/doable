@@ -13,5 +13,5 @@ export default async function LoginPage() {
 
   if (user) redirect('/');
 
-  return <LoginForm />;
+  return <LoginForm displayName={process.env.DAILY_FOCUS_LOGIN_NAME?.trim()} />;
 }

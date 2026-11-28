@@ -63,9 +63,10 @@ Set these values in `.env.local` using the same Supabase environment for the URL
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 DAILY_FOCUS_LOGIN_EMAIL=your_supabase_auth_account_email
+DAILY_FOCUS_LOGIN_NAME=your_display_name
 ```
 
-The login form asks for that account's password. The configured email stays on the server. Use a publishable or anon key for the public variable and keep secret and service-role keys out of it.
+The login form asks for that account's password. The configured email stays on the server. The optional display name appears in the login greeting. Use a publishable or anon key for the public variable and keep secret and service-role keys out of it.
 
 ```bash
 npm run dev
