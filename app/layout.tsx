@@ -2,12 +2,7 @@ import type { Metadata } from 'next';
 import { ThemeProvider } from 'next-themes';
 
 import { Toaster } from '@/components/ui/toast';
-import {
-  ebGaramond,
-  geistMono,
-  geistSans,
-  merriweatherHeading,
-} from '@/lib/fonts';
+import { geistMono, montserrat, robotoSlab } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
@@ -22,11 +17,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang='en'
       className={cn(
-        'h-full font-serif antialiased',
-        geistSans.variable,
+        'h-full antialiased',
+        montserrat.variable,
         geistMono.variable,
-        ebGaramond.variable,
-        merriweatherHeading.variable,
+        robotoSlab.variable,
       )}
       suppressHydrationWarning
     >

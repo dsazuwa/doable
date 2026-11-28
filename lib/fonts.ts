@@ -1,21 +1,16 @@
-import { EB_Garamond, Geist, Geist_Mono, Merriweather } from 'next/font/google';
+import { Geist_Mono, Montserrat, Roboto_Slab } from 'next/font/google';
 
-export const merriweatherHeading = Merriweather({
+export const montserrat = Montserrat({
   subsets: ['latin'],
-  variable: '--font-heading',
+  variable: '--font-montserrat',
 });
 
-export const ebGaramond = EB_Garamond({
+export const robotoSlab = Roboto_Slab({
   subsets: ['latin'],
-  variable: '--font-serif',
-});
-
-export const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+  variable: '--font-roboto-slab',
 });
 
 export const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
   subsets: ['latin'],
+  variable: '--font-geist-mono',
 });

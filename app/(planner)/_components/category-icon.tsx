@@ -15,7 +15,7 @@ type CategoryIconProps = LucideProps & {
 
 export function CategoryIcon({
   name,
-  strokeWidth = 3,
+  strokeWidth = 2,
   ...props
 }: CategoryIconProps) {
   if (!supportedIcons.has(name)) {

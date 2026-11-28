@@ -1,15 +1,63 @@
 # Daily Focus
 
-Built with Next.js, React, TypeScript, Tailwind CSS, and shadcn/ui.
+Daily Focus is a personal planner
+
+## Tech stack
+
+- Next.js App Router, React, and TypeScript
+- Tailwind CSS, shadcn/ui with Base UI, and Lucide icons
+- Supabase Auth and PostgreSQL
+
+## Routing contract
+
+| URL                 | Behavior                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                 | Daily view for today                                                                         |
+| `/?date=YYYY-MM-DD` | Daily view for a valid date. Invalid or repeated `date` redirects to `/`.                    |
+| `/?month=YYYY-MM`   | Calendar view for a valid month. Invalid or repeated `month` redirects to the current month. |
+| `/login`            | Password login. An authenticated visitor is redirected to `/`.                               |
+
+If both `date` and `month` are present, `date` takes precedence. A valid date redirects to the date-only URL, and an invalid date redirects to `/`. Today and the current month use the saved planner timezone, with the browser timezone as a fallback once available and UTC otherwise.
+
+The planner redirects unauthenticated visitors to `/login`. Successful login redirects to `/`, and logout redirects to `/login`. Unknown paths show the 404 page.
+
+## Scope of this iteration
+
+- Login uses a preconfigured Supabase Auth account. Self-service registration and onboarding walkthroughs are deferred. The planner provides a setup prompt when a user has neither a saved plan for the selected day nor saved defaults.
+- Tasks must fit within their scheduled day and cannot overlap. Support for tasks that cross midnight is deferred.
+- Completion totals use the scheduled duration of completed tasks. Tracking actual time spent is deferred.
+- Breaks are gaps between tasks. The database stores tasks, and the schedule derives breaks from their timing.
+- The planner saves directly to Supabase. Offline editing and sync are outside this iteration.
+- Refining the task deletion confirmation view is deferred.
 
 ## Getting started
 
+You need Node.js 22 or later, npm, and access to the separate `labs` repository. For a local database, install the [Supabase CLI](https://supabase.com/docs/guides/local-development) and run Docker.
+
+### 1. Set up Supabase from Labs
+
+The migrations live in `supabase/migrations` in the **Labs repository**. With `labs` checked out beside `daily-focus`, run these from the Daily Focus directory.
+
 ```bash
-npm install
+cd ../labs
+supabase start
+supabase status
+```
+
+Use the local API URL, publishable key (or legacy anon key), and Studio URL from the CLI output. In Studio, create an email/password user under **Authentication → Users**.
+
+For hosted Supabase, apply the Labs migrations to your intended project before running the frontend. Add `daily_focus` to the project's exposed Data API schemas and create an email/password Auth user in that project. [Supabase custom schemas](https://supabase.com/docs/guides/api/using-custom-schemas)
+
+### 2. Configure and run the frontend
+
+From the Daily Focus directory, run:
+
+```bash
+npm ci
 cp .env.local.sample .env.local
 ```
 
-Fill in `.env.local` with your Supabase connection details:
+Set these values in `.env.local` using the same Supabase environment for the URL, key, and Auth account.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
@@ -17,13 +65,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 DAILY_FOCUS_LOGIN_EMAIL=your_supabase_auth_account_email
 ```
 
-Use the URL and publishable key for the same Supabase environment. For local development, start Supabase from the separate `labs` repository and use its local connection values. For hosted Supabase, use your project's URL and publishable key.
-
-`DAILY_FOCUS_LOGIN_EMAIL` identifies an existing Supabase Auth account in that environment. The login form asks for that account's password; the email stays on the server. Local and hosted Auth accounts are separate.
-
-Keep real credentials in `.env.local`, which is ignored by Git. Never use a secret or service-role key in these public environment variables. Database migrations and seed data belong in `labs`.
-
-Start the app:
+The login form asks for that account's password. The configured email stays on the server. Use a publishable or anon key for the public variable and keep secret and service-role keys out of it.
 
 ```bash
 npm run dev
@@ -33,7 +75,7 @@ Open [http://localhost:3000](http://localhost:3000) and log in. Restart the deve
 
 ## UI setup
 
-This project uses shadcn preset `b4cxP0iElc`. The UI configuration is stored in `components.json`.
+This project uses shadcn preset `b5ZJkN35XM`. The UI configuration is stored in `components.json`.
 
 ## Scripts
 
