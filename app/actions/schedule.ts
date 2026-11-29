@@ -30,6 +30,7 @@ function getScheduleError(code: string, fallback: string) {
   if (code === '23P01') return 'That time overlaps another scheduled task.';
   if (code === 'P2201')
     return 'This task ends after midnight. Choose an earlier start or a shorter duration.';
+  if (code === 'P2202') return 'Choose a day on or after you joined.';
   if (code === '22007')
     return 'That start time does not exist on this day. Choose a different time.';
   return fallback;
@@ -152,7 +153,8 @@ export async function adjustDailySplit(
     return 'Set up your planner before adjusting this day.';
   if (error?.message === 'Cannot remove a category referenced by a saved block')
     return 'This split removes a category used by a scheduled task. Keep that category or move those tasks first.';
-  if (error) return 'Unable to save this day’s split.';
+  if (error)
+    return getScheduleError(error.code, 'Unable to save this day’s split.');
 
   refresh();
 }

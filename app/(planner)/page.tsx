@@ -35,12 +35,16 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   const hasAccountTimezone = isValidTimeZone(accountTimezone);
   const timezone = resolvePlannerTimezone(accountTimezone, browserTimezone);
   const today = getDateKey(new Date(), timezone);
+  const minDate = getDateKey(new Date(user.created_at), timezone);
+  const minMonth = minDate.slice(0, 7);
 
   if (date !== undefined) {
     if (!isDateKey(date)) redirect('/');
+    if (date < minDate) redirect(`/?date=${minDate}`);
     if (month !== undefined) redirect(`/?date=${date}`);
-  } else if (month !== undefined && !isMonthKey(month)) {
-    redirect(`/?month=${today.slice(0, 7)}`);
+  } else if (month !== undefined) {
+    if (!isMonthKey(month)) redirect(`/?month=${today.slice(0, 7)}`);
+    if (month < minMonth) redirect(`/?month=${minMonth}`);
   }
 
   const selectedMonth = typeof month === 'string' ? month : undefined;
@@ -60,6 +64,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
 
       <PlannerViews
         today={today}
+        minDate={minDate}
         selectedDate={selectedDate}
         dailySchedule={dailySchedule}
         selectedMonth={selectedMonth}

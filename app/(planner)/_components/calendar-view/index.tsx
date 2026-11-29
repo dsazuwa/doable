@@ -1,6 +1,6 @@
 import Check from 'lucide-react/icons/check';
 
-import { MAX_MONTH, MIN_DATE, parseDateKey } from '@/lib/dates';
+import { MAX_MONTH, parseDateKey } from '@/lib/dates';
 import type { PlanSummaryByMonth } from '@/lib/types';
 import DateToolbar from '../date-navigation/date-toolbar';
 import MonthPicker from '../date-navigation/month-picker';
@@ -10,6 +10,7 @@ import CalendarPanel from './calendar-panel';
 export default function CalendarView({
   month,
   today,
+  minDate,
   lastOpenedDay,
   summary,
   onSelectMonth,
@@ -18,6 +19,7 @@ export default function CalendarView({
 }: {
   month: string;
   today: string;
+  minDate: string;
   lastOpenedDay: string | undefined;
   summary: PlanSummaryByMonth | undefined;
   onSelectMonth: (month: string) => void;
@@ -34,18 +36,14 @@ export default function CalendarView({
     <>
       <DateToolbar
         period='month'
-        previousDisabled={month === MIN_DATE.slice(0, 7)}
+        previousDisabled={month === minDate.slice(0, 7)}
         onPrevious={() => changeMonth(-1)}
         nextDisabled={month === MAX_MONTH}
         onNext={() => changeMonth(1)}
         onReset={() => onSelectMonth(today.slice(0, 7))}
         resetDisabled={month === today.slice(0, 7)}
       >
-        <MonthPicker
-          month={month}
-          onSelect={onSelectMonth}
-          minDate={MIN_DATE}
-        />
+        <MonthPicker month={month} onSelect={onSelectMonth} minDate={minDate} />
       </DateToolbar>
 
       {summary ? (
@@ -63,7 +61,7 @@ export default function CalendarView({
             daySummaries={summary.daySummaries}
             today={today}
             lastOpenedDay={lastOpenedDay}
-            minDate={MIN_DATE}
+            minDate={minDate}
             onSelectDate={onSelectDate}
           />
         </>

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { getDailySummary } from '@/lib/daily-summary';
-import { addDays, MAX_DATE, MIN_DATE } from '@/lib/dates';
+import { addDays, MAX_DATE } from '@/lib/dates';
 import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import DateToolbar from '../date-navigation/date-toolbar';
 import DayPicker from '../date-navigation/day-picker';
@@ -17,12 +17,14 @@ import WeekBar from './week-bar';
 export default function DailyView({
   selectedDate,
   today,
+  minDate,
   onSelectDate,
   onRetry,
   scheduleResult,
 }: {
   selectedDate: string;
   today: string;
+  minDate: string;
   scheduleResult: DailyScheduleResult;
   onRetry: () => void;
   onSelectDate: (date: string) => void;
@@ -47,7 +49,7 @@ export default function DailyView({
     <>
       <DateToolbar
         period='day'
-        previousDisabled={selectedDate <= MIN_DATE}
+        previousDisabled={selectedDate <= minDate}
         onPrevious={() => onSelectDate(addDays(selectedDate, -1))}
         nextDisabled={selectedDate === MAX_DATE}
         onNext={() => onSelectDate(addDays(selectedDate, 1))}
@@ -58,7 +60,7 @@ export default function DailyView({
           selectedDate={selectedDate}
           today={today}
           onSelect={onSelectDate}
-          minDate={MIN_DATE}
+          minDate={minDate}
         />
       </DateToolbar>
 
@@ -66,7 +68,7 @@ export default function DailyView({
         selectedDate={selectedDate}
         today={today}
         onSelectDate={onSelectDate}
-        minDate={MIN_DATE}
+        minDate={minDate}
       />
 
       {loadError ? (

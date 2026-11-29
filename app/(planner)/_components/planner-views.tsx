@@ -10,12 +10,14 @@ import DailyView from './daily-view';
 
 export default function PlannerViews({
   today,
+  minDate,
   selectedDate,
   selectedMonth,
   calendarSummary,
   dailySchedule,
 }: {
   today: string;
+  minDate: string;
   selectedDate: string;
   selectedMonth: string | undefined;
   dailySchedule: DailyScheduleResult | undefined;
@@ -41,6 +43,7 @@ export default function PlannerViews({
         <CalendarView
           month={selectedMonth}
           today={today}
+          minDate={minDate}
           lastOpenedDay={lastOpenedDay}
           summary={calendarSummary}
           onSelectMonth={selectMonth}
@@ -52,6 +55,7 @@ export default function PlannerViews({
           <DailyView
             selectedDate={selectedDate}
             today={today}
+            minDate={minDate}
             scheduleResult={dailySchedule}
             onSelectDate={selectDate}
             onRetry={() => router.refresh()}
