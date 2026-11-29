@@ -1,6 +1,7 @@
 import { formatMonth, getMonthDays, WEEKDAY_LABELS } from '@/lib/dates';
 import type { CalendarDaySummary } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { usePlannerDefaults } from '../planner-defaults-provider';
 import CalendarDay from './calendar-day';
 
 type CalendarPanelProps = {
@@ -20,6 +21,8 @@ export default function CalendarPanel({
   minDate,
   onSelectDate,
 }: CalendarPanelProps) {
+  const defaults = usePlannerDefaults();
+  const canPlanDay = 'data' in defaults && Boolean(defaults.data);
   const dates = getMonthDays(month);
   const summariesByDate = new Map(daySummaries.map((day) => [day.date, day]));
 
@@ -51,6 +54,7 @@ export default function CalendarPanel({
             key={date}
             date={date}
             summary={summariesByDate.get(date)}
+            canPlanDay={canPlanDay}
             outsideMonth={!date.startsWith(month)}
             isToday={date === today}
             isLastOpened={

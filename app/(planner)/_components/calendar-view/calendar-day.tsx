@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 type CalendarDayProps = {
   date: string;
   summary?: CalendarDaySummary;
+  canPlanDay: boolean;
   outsideMonth: boolean;
   isToday: boolean;
   isLastOpened: boolean;
@@ -20,6 +21,7 @@ type CalendarDayProps = {
 export default function CalendarDay({
   date,
   summary,
+  canPlanDay,
   outsideMonth,
   isToday,
   isLastOpened,
@@ -34,9 +36,10 @@ export default function CalendarDay({
   );
 
   const showSummary = !outsideMonth && Boolean(summary);
-  const showPlanHint = !outsideMonth && !summary && !disabled;
+  const showDayHint = !outsideMonth && !summary && !disabled;
+  const dayAction = showDayHint && canPlanDay ? 'Plan' : 'Open';
   const label = [
-    `${showPlanHint ? 'Plan' : 'Open'} ${formatDate(date)}`,
+    `${dayAction} ${formatDate(date)}`,
     ...(isLastOpened ? ['last opened day'] : []),
     ...(summary
       ? [
@@ -77,12 +80,12 @@ export default function CalendarDay({
 
       {!outsideMonth && summary && <DayProgress summary={summary} />}
 
-      {showPlanHint && (
+      {showDayHint && (
         <span
           aria-hidden='true'
           className='text-muted-foreground text-xxs mt-auto flex flex-wrap items-center gap-x-1 leading-tight opacity-0 transition-opacity group-hover/calendar-day:opacity-100 group-focus-visible/calendar-day:opacity-100'
         >
-          Plan day
+          {dayAction} day
           <ArrowUpRight className='size-3 shrink-0' />
         </span>
       )}
