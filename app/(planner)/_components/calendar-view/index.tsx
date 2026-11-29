@@ -1,6 +1,6 @@
 import Check from 'lucide-react/icons/check';
 
-import { MIN_DATE, parseDateKey } from '@/lib/dates';
+import { MAX_MONTH, MIN_DATE, parseDateKey } from '@/lib/dates';
 import type { PlanSummaryByMonth } from '@/lib/types';
 import DateToolbar from '../date-navigation/date-toolbar';
 import MonthPicker from '../date-navigation/month-picker';
@@ -36,7 +36,7 @@ export default function CalendarView({
         period='month'
         previousDisabled={month === MIN_DATE.slice(0, 7)}
         onPrevious={() => changeMonth(-1)}
-        nextDisabled={month === '9999-12'}
+        nextDisabled={month === MAX_MONTH}
         onNext={() => changeMonth(1)}
         onReset={() => onSelectMonth(today.slice(0, 7))}
         resetDisabled={month === today.slice(0, 7)}

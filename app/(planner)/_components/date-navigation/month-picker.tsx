@@ -5,7 +5,7 @@ import ChevronRight from 'lucide-react/icons/chevron-right';
 import DatePickerPopover from './date-picker-popover';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDate, formatMonth } from '@/lib/dates';
+import { formatDate, formatMonth, MAX_YEAR } from '@/lib/dates';
 
 const months = Array.from({ length: 12 }, (_, index) => {
   const value = String(index + 1).padStart(2, '0');
@@ -31,7 +31,7 @@ export default function MonthPicker({
   const minMonth = minDate.slice(0, 7);
   const minYear = Number(minDate.slice(0, 4));
   const validYear =
-    /^\d{4}$/.test(year) && numericYear >= minYear && numericYear <= 9999;
+    /^\d{4}$/.test(year) && numericYear >= minYear && numericYear <= MAX_YEAR;
 
   return (
     <DatePickerPopover
@@ -59,7 +59,7 @@ export default function MonthPicker({
           type='number'
           aria-label='Year'
           min={minYear}
-          max={9999}
+          max={MAX_YEAR}
           value={year}
           onChange={(event) => setYear(event.target.value)}
           className='w-24 text-center tabular-nums'
@@ -70,7 +70,7 @@ export default function MonthPicker({
           size='icon-xs'
           className='disabled:border-border disabled:bg-muted disabled:text-muted-foreground/30 disabled:opacity-100'
           aria-label='Next year'
-          disabled={!validYear || numericYear >= 9999}
+          disabled={!validYear || numericYear >= MAX_YEAR}
           onClick={() => setYear(String(numericYear + 1).padStart(4, '0'))}
         >
           <ChevronRight aria-hidden='true' />

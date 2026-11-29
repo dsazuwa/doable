@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   formatDate,
   getMonthDays,
+  MAX_MONTH,
   parseDateKey,
   WEEKDAY_LABELS,
 } from '@/lib/dates';
@@ -62,7 +63,7 @@ export default function DayPicker({
           size='icon-xs'
           className='disabled:border-border disabled:bg-muted disabled:text-muted-foreground/30 disabled:opacity-100'
           aria-label='Next month'
-          disabled={month >= '9999-12'}
+          disabled={month >= MAX_MONTH}
           onClick={() => changeMonth(1)}
         >
           <ChevronRight aria-hidden='true' />

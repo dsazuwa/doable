@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { getDailySummary } from '@/lib/daily-summary';
-import { addDays, MIN_DATE } from '@/lib/dates';
-import type { DailyPlanSnapshot, Task } from '@/lib/types';
+import { addDays, MAX_DATE, MIN_DATE } from '@/lib/dates';
+import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import DateToolbar from '../date-navigation/date-toolbar';
 import DayPicker from '../date-navigation/day-picker';
 import LoadError from '../load-error';
@@ -19,16 +19,15 @@ export default function DailyView({
   today,
   onSelectDate,
   onRetry,
-  schedule,
-  scheduleError,
+  scheduleResult,
 }: {
   selectedDate: string;
   today: string;
-  schedule: { plan: DailyPlanSnapshot | undefined; tasks: Task[] } | undefined;
-  scheduleError: string | undefined;
+  scheduleResult: DailyScheduleResult;
   onRetry: () => void;
   onSelectDate: (date: string) => void;
 }) {
+  const { data: schedule, error: scheduleError } = scheduleResult;
   const defaultsResult = usePlannerDefaults();
   const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
   const savedPlan = schedule?.plan;
@@ -50,7 +49,7 @@ export default function DailyView({
         period='day'
         previousDisabled={selectedDate <= MIN_DATE}
         onPrevious={() => onSelectDate(addDays(selectedDate, -1))}
-        nextDisabled={selectedDate === '9999-12-31'}
+        nextDisabled={selectedDate === MAX_DATE}
         onNext={() => onSelectDate(addDays(selectedDate, 1))}
         onReset={() => onSelectDate(today)}
         resetDisabled={selectedDate === today}

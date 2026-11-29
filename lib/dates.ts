@@ -2,6 +2,9 @@ export const BROWSER_TIME_ZONE_COOKIE = 'planner_browser_timezone';
 export const PLANNER_LOCALE = 'en-GB';
 export const WEEK_START = 1; // Monday, using JavaScript weekday numbering.
 export const MIN_DATE = '0001-01-01';
+export const MAX_DATE = '9999-12-31';
+export const MAX_MONTH = MAX_DATE.slice(0, 7);
+export const MAX_YEAR = Number(MAX_DATE.slice(0, 4));
 
 export function isValidTimeZone(
   timeZone: string | undefined,
@@ -41,7 +44,7 @@ export function getDateKey(date: Date, timeZone: string): string {
 
 /** UTC is used only as a calendar arithmetic carrier, not a planner instant. */
 export function parseDateKey(key: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < MIN_DATE)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < MIN_DATE || key > MAX_DATE)
     throw new RangeError(`Invalid date key: ${key}`);
 
   const date = new Date(`${key}T00:00:00Z`);
@@ -127,7 +130,7 @@ export function getMonthDays(month: string): string[] {
 }
 
 function isSupportedDateKey(date: string) {
-  return /^\d{4}-/.test(date) && date >= MIN_DATE;
+  return /^\d{4}-/.test(date) && date >= MIN_DATE && date <= MAX_DATE;
 }
 
 export const WEEKDAY_LABELS = getWeekDays('2026-11-16', '2026-11-16').map(

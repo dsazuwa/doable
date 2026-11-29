@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import type { getDailySchedule } from '@/lib/supabase/queries';
+import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import type { PlanSummaryByMonth } from '@/lib/types';
 import CalendarView from './calendar-view';
 import DailyView from './daily-view';
@@ -18,7 +18,7 @@ export default function PlannerViews({
   today: string;
   selectedDate: string;
   selectedMonth: string | undefined;
-  dailySchedule: Awaited<ReturnType<typeof getDailySchedule>> | undefined;
+  dailySchedule: DailyScheduleResult | undefined;
   calendarSummary: PlanSummaryByMonth | undefined;
 }) {
   const router = useRouter();
@@ -52,8 +52,7 @@ export default function PlannerViews({
           <DailyView
             selectedDate={selectedDate}
             today={today}
-            schedule={dailySchedule.data}
-            scheduleError={dailySchedule.error}
+            scheduleResult={dailySchedule}
             onSelectDate={selectDate}
             onRetry={() => router.refresh()}
           />

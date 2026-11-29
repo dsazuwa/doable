@@ -116,6 +116,8 @@ export async function getDailySchedule(
   return { data: { plan, tasks } };
 }
 
+export type DailyScheduleResult = Awaited<ReturnType<typeof getDailySchedule>>;
+
 export async function getPlanSummaryByMonth(
   supabase: ReturnType<typeof createClient>,
   month: string,
