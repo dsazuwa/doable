@@ -5,7 +5,7 @@ import LogOut from 'lucide-react/icons/log-out';
 import { useActionState } from 'react';
 
 import { logout } from '@/app/actions/logout';
-import { Button } from '@/components/ui/button';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { toast } from '@/components/ui/toast';
 
 export default function LogoutButton() {
@@ -27,14 +27,14 @@ export default function LogoutButton() {
 
   return (
     <form action={action}>
-      <Button
+      <TooltipButton
         type='submit'
         variant='ghost'
         size='icon'
         disabled={pending}
         aria-label={pending ? 'Logging out…' : 'Log out'}
         aria-busy={pending}
-        title={pending ? 'Logging out…' : 'Log out'}
+        tooltip='Log out'
       >
         {pending ? (
           <LoaderCircle
@@ -44,7 +44,7 @@ export default function LogoutButton() {
         ) : (
           <LogOut aria-hidden='true' />
         )}
-      </Button>
+      </TooltipButton>
     </form>
   );
 }

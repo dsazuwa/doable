@@ -1,6 +1,6 @@
 'use client';
 
-import { Inbox, Plus, Settings2 } from 'lucide-react';
+import { Inbox, Plus, Settings } from 'lucide-react';
 import { useId, useState, type SubmitEvent } from 'react';
 
 import { changePlannerDefaultsAction } from '@/app/actions/planner-defaults';
@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Separator } from '@/components/ui/separator';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { focusNextFieldOnEnter } from '@/lib/form-navigation';
 import { useBrowserTimezone } from '@/hooks/use-browser-timezone';
 import { usePlannerDefaultsDialog } from '../../planner-defaults-provider';
@@ -142,13 +143,15 @@ export default function ChangeDefaultsDialog() {
       description='Choose the categories and hours for new daily plans. Previously saved plans keep their categories and progress.'
 
       trigger={
-        <Button
+        <TooltipButton
           type='button'
           variant='ghost'
+          size='icon'
+          tooltip='Settings'
           aria-label='Change default settings'
         >
-          <Settings2 className='size-3' aria-hidden='true' />
-        </Button>
+          <Settings aria-hidden='true' />
+        </TooltipButton>
       }
 
       footer={

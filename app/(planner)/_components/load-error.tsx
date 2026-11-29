@@ -13,7 +13,7 @@ export default function LoadError({
         {message}
       </p>
 
-      <Button type='button' variant='outline' size='sm' onClick={onRetry}>
+      <Button type='button' variant='outline' onClick={onRetry}>
         Try again
       </Button>
     </div>

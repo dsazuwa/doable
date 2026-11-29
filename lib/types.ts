@@ -41,7 +41,7 @@ export type CalendarDaySummary = {
 export type PlanSummaryByMonth = {
   daysPlanned: number;
   targetsMet: number;
-  completedMinutes: number;
+  completedTasks: number;
   daySummaries: CalendarDaySummary[];
 };
 

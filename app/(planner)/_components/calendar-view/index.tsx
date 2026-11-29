@@ -6,7 +6,6 @@ import DateToolbar from '../date-navigation/date-toolbar';
 import MonthPicker from '../date-navigation/month-picker';
 import LoadError from '../load-error';
 import CalendarPanel from './calendar-panel';
-import MonthStats from './month-stats';
 
 export default function CalendarView({
   month,
@@ -52,9 +51,9 @@ export default function CalendarView({
       {summary ? (
         <>
           <MonthStats
-            completedMinutes={summary.completedMinutes}
             daysPlanned={summary.daysPlanned}
             targetsMet={summary.targetsMet}
+            completedTasks={summary.completedTasks}
           />
 
           <CalendarLegend />
@@ -75,6 +74,42 @@ export default function CalendarView({
         />
       )}
     </>
+  );
+}
+
+function MonthStats({
+  daysPlanned,
+  targetsMet,
+  completedTasks,
+}: Omit<PlanSummaryByMonth, 'daySummaries'>) {
+  const stats = [
+    {
+      count: daysPlanned,
+      label: daysPlanned === 1 ? 'day planned' : 'days planned',
+    },
+    { count: targetsMet, label: targetsMet === 1 ? 'goal met' : 'goals met' },
+    {
+      count: completedTasks,
+      label: completedTasks === 1 ? 'task completed' : 'tasks completed',
+    },
+  ];
+
+  return (
+    <div className='w-full overflow-hidden'>
+      <ul
+        aria-label='Month stats'
+        className='text-muted-foreground -ml-3.25 flex flex-wrap items-center gap-y-2 text-sm'
+      >
+        {stats.map(({ count, label }) => (
+          <li key={label} className='border-l px-3'>
+            <strong className='text-foreground font-semibold tabular-nums'>
+              {count}
+            </strong>{' '}
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

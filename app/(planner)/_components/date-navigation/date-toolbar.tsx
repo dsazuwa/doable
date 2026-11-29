@@ -26,9 +26,9 @@ export default function DateToolbar({
   resetDisabled = false,
 }: DateToolbarProps) {
   return (
-    <div className='flex w-full flex-wrap items-center gap-2 max-sm:justify-between sm:w-auto sm:flex-1'>
+    <div className='flex w-full flex-wrap items-center gap-2 max-sm:justify-between sm:w-auto'>
       <div
-        className='flex items-center gap-2 max-sm:flex-1'
+        className='flex flex-1 items-center gap-2 max-sm:flex-1'
         role='group'
         aria-label={`${period === 'day' ? 'Date' : 'Month'} navigation`}
       >
@@ -44,9 +44,9 @@ export default function DateToolbar({
           <ChevronLeft aria-hidden='true' />
         </Button>
 
-        <div className='flex min-w-0 justify-center max-sm:flex-1 sm:min-w-54'>
+        <h1 className='flex min-w-0 justify-center max-sm:flex-1 sm:min-w-54'>
           {children}
-        </div>
+        </h1>
 
         <Button
           type='button'
@@ -64,8 +64,6 @@ export default function DateToolbar({
       <Button
         type='button'
         variant='outline'
-        size='sm'
-        className='text-xxs'
         onClick={onReset}
         disabled={resetDisabled}
       >

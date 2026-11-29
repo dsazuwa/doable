@@ -2,14 +2,16 @@
 
 import { useTheme } from 'next-themes';
 
-import { Button } from '@/components/ui/button';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <Button
+    <TooltipButton
       variant='ghost'
+      size='icon'
+      tooltip='Toggle theme'
       aria-label='Toggle light and dark mode'
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
     >
@@ -33,6 +35,6 @@ export default function ThemeToggle() {
           />
         </g>
       </svg>
-    </Button>
+    </TooltipButton>
   );
 }

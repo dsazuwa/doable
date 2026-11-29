@@ -4,6 +4,7 @@ export type CategorySummary = {
   category: TaskCategory;
   allocatedMinutes: number;
   plannedMinutes: number;
+  completedMinutes: number;
 };
 
 export type DailySummaryData = {
@@ -11,8 +12,6 @@ export type DailySummaryData = {
   plannedMinutes: number;
   completedMinutes: number;
   targetMinutes: number | undefined;
-  remainingMinutes: number | undefined;
-  progressPercentage: number;
 };
 
 export function getDailySummary(
@@ -23,6 +22,7 @@ export function getDailySummary(
     category,
     allocatedMinutes: category.minutes,
     plannedMinutes: 0,
+    completedMinutes: 0,
   }));
   const rowsById = new Map(rows.map((row) => [row.category.id, row]));
   let plannedMinutes = 0;
@@ -30,32 +30,21 @@ export function getDailySummary(
 
   for (const task of plan.tasks) {
     const planned = task.status === 'skipped' ? 0 : task.durationMinutes;
+    const completed = task.status === 'completed' ? task.durationMinutes : 0;
     plannedMinutes += planned;
-    if (task.status === 'completed') completedMinutes += task.durationMinutes;
+    completedMinutes += completed;
 
     const row = rowsById.get(task.category.id);
     if (row) {
       row.plannedMinutes += planned;
+      row.completedMinutes += completed;
     }
   }
-
-  const targetMinutes = plan.targetMinutes ?? 0;
 
   return {
     rows,
     plannedMinutes,
     completedMinutes,
     targetMinutes: plan.targetMinutes,
-    remainingMinutes:
-      plan.targetMinutes === undefined
-        ? undefined
-        : Math.max(0, targetMinutes - completedMinutes),
-    progressPercentage:
-      targetMinutes > 0
-        ? Math.min(
-            100,
-            Math.max(0, Math.round((completedMinutes / targetMinutes) * 100)),
-          )
-        : 0,
   };
 }

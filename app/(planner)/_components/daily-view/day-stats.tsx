@@ -1,72 +1,96 @@
-import type { CSSProperties } from 'react';
-
-import SummaryCard, { SummaryStat } from '../summary-card';
-import { CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import type { DailySummaryData } from '@/lib/daily-summary';
+import type { CategorySummary, DailySummaryData } from '@/lib/daily-summary';
 import { formatDuration } from '@/lib/time';
 
 export default function DayStats({ summary }: { summary: DailySummaryData }) {
-  const {
-    completedMinutes,
-    remainingMinutes,
-    progressPercentage,
-    targetMinutes,
-  } = summary;
+  const { rows, plannedMinutes, completedMinutes, targetMinutes } = summary;
+  const scale = Math.max(targetMinutes ?? 0, plannedMinutes, 1);
+  const legendRows = rows.filter(
+    (row) => row.plannedMinutes > 0 || row.completedMinutes > 0,
+  );
 
   return (
-    <SummaryCard
-      title="How's your day going?"
-      description="See how much of your daily target you've completed."
-    >
-      <CardContent className='flex shrink-0 justify-between gap-4 max-sm:flex-wrap md:gap-(--card-spacing) md:pl-0'>
-        <div className='inline-flex gap-4 max-sm:flex-wrap md:gap-[calc(var(--card-spacing)/2)]'>
-          <SummaryStat
-            label='completed'
-            value={formatDuration(completedMinutes)}
-          />
+    <div className='py-planner space-y-3'>
+      <CategoryBar
+        label='Completed'
+        total={completedMinutes}
+        scale={scale}
+        rows={rows}
+        minutesKey='completedMinutes'
+      />
 
-          <Separator orientation='vertical' />
+      <CategoryBar
+        label='Planned'
+        total={plannedMinutes}
+        scale={scale}
+        rows={rows}
+        minutesKey='plannedMinutes'
+      />
 
-          <SummaryStat
-            label='remaining'
-            value={
-              remainingMinutes === undefined
-                ? '—'
-                : formatDuration(remainingMinutes)
-            }
-          />
-        </div>
+      {legendRows.length > 0 && (
+        <ul aria-label='Categories' className='flex flex-wrap gap-x-4 gap-y-2'>
+          {legendRows.map(({ category, plannedMinutes, completedMinutes }) => (
+            <li
+              key={category.id}
+              className='text-muted-foreground flex items-center gap-2 text-xs'
+            >
+              <span
+                aria-hidden='true'
+                className='size-2.5 shrink-0 rounded-full'
+                style={{ backgroundColor: `var(--task-${category.color})` }}
+              />
+              {category.name}
+              <span className='sr-only'>
+                , {formatDuration(plannedMinutes)} planned,{' '}
+                {formatDuration(completedMinutes)} completed
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {targetMinutes === undefined ? (
-          <span className='text-sm'>No target set</span>
-        ) : (
-          <ProgressRing progress={progressPercentage} />
-        )}
-      </CardContent>
-    </SummaryCard>
+      {targetMinutes === undefined && (
+        <p className='text-muted-foreground text-xs'>No target set</p>
+      )}
+    </div>
   );
 }
 
-function ProgressRing({ progress }: { progress: number }) {
-  const clampedProgress = Math.min(100, Math.max(0, progress));
-
+function CategoryBar({
+  label,
+  total,
+  scale,
+  rows,
+  minutesKey,
+}: {
+  label: string;
+  total: number;
+  scale: number;
+  rows: CategorySummary[];
+  minutesKey: 'plannedMinutes' | 'completedMinutes';
+}) {
   return (
-    <div
-      className='grid size-18 place-items-center rounded-full bg-[conic-gradient(var(--primary-foreground)_var(--progress,0%),color-mix(in_srgb,var(--primary),white_18%)_0%)] p-1'
-      style={{ '--progress': `${clampedProgress}%` } as CSSProperties}
-      role='progressbar'
-      aria-label='Share of daily target completed'
-      aria-valuenow={clampedProgress}
-      aria-valuemin={0}
-      aria-valuemax={100}
-    >
-      <div className='bg-primary flex size-full shrink-0 flex-col items-center justify-center rounded-full text-center'>
-        <strong className='text-stat'>
-          {clampedProgress}
-          <span className='text-sm'>%</span>
-        </strong>
+    <div className='grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 text-xs md:text-sm'>
+      <span className='font-medium'>{label}</span>
+
+      <div
+        aria-hidden='true'
+        className='bg-muted flex h-2 overflow-hidden rounded-full'
+      >
+        {rows.map(({ category, [minutesKey]: minutes }) => (
+          <span
+            key={category.id}
+            className='h-full shrink-0'
+            style={{
+              width: `${(minutes / scale) * 100}%`,
+              backgroundColor: `var(--task-${category.color})`,
+            }}
+          />
+        ))}
       </div>
+
+      <span className='w-16 text-right tabular-nums'>
+        {formatDuration(total)}
+      </span>
     </div>
   );
 }

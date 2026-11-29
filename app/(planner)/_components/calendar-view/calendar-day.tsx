@@ -55,7 +55,7 @@ export default function CalendarDay({
       aria-current={isToday ? 'date' : undefined}
       onClick={() => onSelect(date)}
       className={cn(
-        'group/calendar-day hover:bg-accent/50 focus-visible:outline-ring relative flex min-h-24 min-w-0 flex-col gap-3 p-1.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:min-h-36 sm:p-4',
+        'group/calendar-day hover:bg-accent/50 focus-visible:outline-ring relative flex min-h-24 min-w-0 flex-col gap-3 p-1.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 max-sm:pb-2 sm:min-h-36 sm:p-4',
         className,
         disabled && 'pointer-events-none opacity-50',
         outsideMonth && 'bg-muted text-muted-foreground',
@@ -110,15 +110,16 @@ function DayProgress({ summary }: { summary: CalendarDaySummary }) {
     : 0;
 
   return (
-    <span className='mt-auto flex w-full flex-col gap-1.5'>
-      <strong className='text-xs/none font-bold tabular-nums sm:text-sm/none'>
-        {formatDuration(summary.completedMinutes)}
-      </strong>
+    <span className='@container mt-auto flex w-full flex-col gap-2 md:gap-3'>
+      <span className='text-xxs truncate tabular-nums lg:text-xs/none'>
+        <strong className='font-semibold'>
+          {formatDuration(summary.completedMinutes)}
+        </strong>
 
-      <span className='text-muted-foreground text-xxs leading-none tabular-nums sm:text-xs/none'>
-        {formatDuration(summary.plannedMinutes)}{' '}
-        <span className='sm:hidden'>plan</span>
-        <span className='hidden sm:inline'>planned</span>
+        <span className='text-muted-foreground hidden @min-[3.75rem]:inline'>
+          {' / '}
+          {formatDuration(summary.plannedMinutes)}
+        </span>
       </span>
 
       <span

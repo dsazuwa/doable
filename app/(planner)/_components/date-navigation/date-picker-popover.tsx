@@ -27,10 +27,14 @@ export default function DatePickerPopover({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
-        className='hover:bg-muted focus-visible:outline-ring flex min-h-7 min-w-0 items-center justify-center gap-1 px-1 text-xs font-medium tabular-nums outline-none focus-visible:outline-2 sm:gap-2 sm:text-sm'
+        className='hover:bg-muted focus-visible:outline-ring in-[h1]:font-heading flex min-h-7 min-w-0 items-center justify-center gap-1 px-1 text-xs font-medium tabular-nums outline-none focus-visible:outline-2 in-[h1]:text-base sm:gap-2 sm:text-sm sm:in-[h1]:text-xl'
         aria-label={`${title}, ${label}`}
       >
-        <time dateTime={dateTime} aria-live='polite' className='truncate'>
+        <time
+          dateTime={dateTime}
+          aria-live='polite'
+          className='truncate in-[h1]:whitespace-normal'
+        >
           {label}
         </time>
 

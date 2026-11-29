@@ -40,10 +40,13 @@ export default function PlannerNav({ currentMonth }: { currentMonth: string }) {
           scroll={false}
           prefetch={false}
           aria-current={active ? 'page' : undefined}
+          onNavigate={(event) => {
+            if (active) event.preventDefault();
+          }}
           className={buttonVariants({
             variant: active ? 'secondary' : 'ghost',
             className:
-              'max-sm:aria-[current=page]:border-b-primary max-sm:aria-[current=page]:text-primary max-sm:h-11 max-sm:rounded-none max-sm:border-b-2',
+              'max-sm:aria-[current=page]:border-b-primary aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary max-sm:h-11 max-sm:rounded-none max-sm:border-b-2',
           })}
         >
           <Icon aria-hidden='true' />

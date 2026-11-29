@@ -16,7 +16,7 @@ type CalendarDaySummaryRow = {
 type PlanSummaryByMonthRow = {
   days_planned: number;
   targets_met: number;
-  completed_minutes: number;
+  completed_tasks: number;
   days: CalendarDaySummaryRow[];
 };
 
@@ -91,8 +91,7 @@ export async function getDailySchedule(
   // The RPC returns zero rows when the selected day has no saved plan.
   if (!data) return { data: { plan: undefined, tasks: [] } };
 
-  if (!data.plan || !Array.isArray(data.tasks))
-    return { error: loadError };
+  if (!data.plan || !Array.isArray(data.tasks)) return { error: loadError };
 
   const plan = {
     id: data.plan.id,
@@ -131,7 +130,7 @@ export async function getPlanSummaryByMonth(
   const summary: PlanSummaryByMonth = {
     daysPlanned: data.days_planned,
     targetsMet: data.targets_met,
-    completedMinutes: data.completed_minutes,
+    completedTasks: data.completed_tasks,
     daySummaries: data.days.map((day) => ({
       date: day.date,
       targetMinutes: day.target_minutes,

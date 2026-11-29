@@ -8,9 +8,8 @@ import type { DailySummaryData } from '@/lib/daily-summary';
 import { formatDuration } from '@/lib/time';
 import type { DailyPlan, TaskCategory } from '@/lib/types';
 import { usePlannerDefaultsDialog } from '../planner-defaults-provider';
-import { TaskDialog } from './task-dialog';
-import DailySummary from './daily-summary';
 import TaskCard from './task-card';
+import { TaskDialog } from './task-dialog';
 
 type DailyContentProps = {
   plan: DailyPlan;
@@ -54,56 +53,54 @@ export default function DailyContent({
   }
 
   return (
-    <div className='gap-uniform grid md:grid-cols-12'>
-      <div className='space-y-3 md:col-span-7'>
-        <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
-          <div className='space-y-1'>
-            <div className='flex items-start gap-2'>
-              <h2 className='text-section-title'>Your tasks</h2>
+    <div className='space-y-3 md:col-span-7'>
+      <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+        <div className='space-y-1'>
+          <div className='flex items-start gap-2'>
+            <h2 className='text-section-title'>Your tasks</h2>
 
-              <Badge
-                variant='secondary'
-                className='bg-muted min-w-5 px-1.5 py-0.5 tabular-nums'
-                aria-label={`${plan.tasks.length} scheduled tasks`}
-              >
-                {plan.tasks.length}
-              </Badge>
-            </div>
-
-            <p className='text-section-description'>
-              Breaks don&apos;t count toward your goal
-            </p>
+            <Badge
+              variant='secondary'
+              className='bg-muted min-w-5 px-1.5 py-0.5 tabular-nums'
+              aria-label={`${plan.tasks.length} scheduled tasks`}
+            >
+              {plan.tasks.length}
+            </Badge>
           </div>
 
-          {timezone && categories.length > 0 && (
-            <TaskDialog
-              key={plan.date}
-              categories={categories}
-              timezone={timezone}
-              date={plan.date}
-            />
-          )}
+          <p className='text-section-description'>
+            Breaks don&apos;t count toward your goal
+          </p>
         </div>
 
-        {taskRows.length === 0 ? (
-          <p className='text-muted-foreground py-8 text-center text-sm'>
-            No tasks scheduled for this day.
-          </p>
-        ) : (
-          taskRows
+        {timezone && categories.length > 0 && (
+          <TaskDialog
+            key={plan.date}
+            categories={categories}
+            timezone={timezone}
+            date={plan.date}
+          />
         )}
       </div>
 
-      <div className='space-y-uniform md:col-span-5'>
-        {needsSetup ? (
-          <PlannerSetupCard />
-        ) : (
-          <DailySummary key={plan.date} date={plan.date} summary={summary} />
-        )}
-
-        <MotivationCard />
-      </div>
+      {taskRows.length === 0 ? (
+        <p className='text-muted-foreground py-8 text-center text-sm'>
+          No tasks scheduled for this day.
+        </p>
+      ) : (
+        taskRows
+      )}
     </div>
+
+    // <div className='space-y-uniform md:col-span-5'>
+    //   {needsSetup ? (
+    //     <PlannerSetupCard />
+    //   ) : (
+    //     <DailySummary key={plan.date} date={plan.date} summary={summary} />
+    //   )}
+
+    //   <MotivationCard />
+    // </div>
   );
 }
 
