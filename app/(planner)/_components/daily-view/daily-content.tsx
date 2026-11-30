@@ -7,15 +7,17 @@ import type { DailyPlan, TaskCategory } from '@/lib/types';
 import TaskCard from './task-card';
 import { TaskDialog } from './task-dialog';
 
+type DailyContentProps = {
+  plan: DailyPlan;
+  categories: TaskCategory[];
+  timezone: string;
+};
+
 export default function DailyContent({
   plan,
   categories,
   timezone,
-}: {
-  plan: DailyPlan;
-  categories: TaskCategory[];
-  timezone: string;
-}) {
+}: DailyContentProps) {
   let scheduledUntil: number | undefined;
   const taskRows: ReactNode[] = [];
 

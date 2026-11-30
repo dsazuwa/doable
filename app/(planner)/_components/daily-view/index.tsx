@@ -14,6 +14,15 @@ import DailyContent from './daily-content';
 import DayStats from './day-stats';
 import WeekBar from './week-bar';
 
+type DailyViewProps = {
+  selectedDate: string;
+  today: string;
+  minDate: string;
+  scheduleResult: DailyScheduleResult;
+  onRetry: () => void;
+  onSelectDate: (date: string) => void;
+};
+
 export default function DailyView({
   selectedDate,
   today,
@@ -21,14 +30,7 @@ export default function DailyView({
   onSelectDate,
   onRetry,
   scheduleResult,
-}: {
-  selectedDate: string;
-  today: string;
-  minDate: string;
-  scheduleResult: DailyScheduleResult;
-  onRetry: () => void;
-  onSelectDate: (date: string) => void;
-}) {
+}: DailyViewProps) {
   const { data: schedule, error: scheduleError } = scheduleResult;
   const defaultsResult = usePlannerDefaults();
   const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;

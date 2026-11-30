@@ -2,17 +2,19 @@ import { getWeekDays } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+type WeekBarProps = {
+  selectedDate: string;
+  today: string;
+  onSelectDate: (date: string) => void;
+  minDate: string;
+};
+
 export default function WeekBar({
   selectedDate,
   today,
   onSelectDate,
   minDate,
-}: {
-  selectedDate: string;
-  today: string;
-  onSelectDate: (date: string) => void;
-  minDate: string;
-}) {
+}: WeekBarProps) {
   const days = getWeekDays(selectedDate, today);
 
   return (

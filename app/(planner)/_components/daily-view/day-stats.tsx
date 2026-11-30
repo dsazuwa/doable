@@ -55,19 +55,21 @@ export default function DayStats({ summary }: { summary: DailySummaryData }) {
   );
 }
 
+type CategoryBarProps = {
+  label: string;
+  total: number;
+  scale: number;
+  rows: CategorySummary[];
+  minutesKey: 'plannedMinutes' | 'completedMinutes';
+};
+
 function CategoryBar({
   label,
   total,
   scale,
   rows,
   minutesKey,
-}: {
-  label: string;
-  total: number;
-  scale: number;
-  rows: CategorySummary[];
-  minutesKey: 'plannedMinutes' | 'completedMinutes';
-}) {
+}: CategoryBarProps) {
   return (
     <div className='grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 text-xs md:text-sm'>
       <span className='font-medium'>{label}</span>

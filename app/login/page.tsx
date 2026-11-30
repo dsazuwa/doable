@@ -11,7 +11,9 @@ export default async function LoginPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) redirect('/');
+  if (user) {
+    redirect('/');
+  }
 
   return <LoginForm displayName={process.env.DAILY_FOCUS_LOGIN_NAME?.trim()} />;
 }

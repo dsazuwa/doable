@@ -8,6 +8,15 @@ import type { PlanSummaryByMonth } from '@/lib/types';
 import CalendarView from './calendar-view';
 import DailyView from './daily-view';
 
+type PlannerViewsProps = {
+  today: string;
+  minDate: string;
+  selectedDate: string;
+  selectedMonth: string | undefined;
+  dailySchedule: DailyScheduleResult | undefined;
+  calendarSummary: PlanSummaryByMonth | undefined;
+};
+
 export default function PlannerViews({
   today,
   minDate,
@@ -15,27 +24,25 @@ export default function PlannerViews({
   selectedMonth,
   calendarSummary,
   dailySchedule,
-}: {
-  today: string;
-  minDate: string;
-  selectedDate: string;
-  selectedMonth: string | undefined;
-  dailySchedule: DailyScheduleResult | undefined;
-  calendarSummary: PlanSummaryByMonth | undefined;
-}) {
+}: PlannerViewsProps) {
   const router = useRouter();
   const [lastOpenedDay, setLastOpenedDay] = useState(
     selectedMonth ? undefined : selectedDate,
   );
 
-  if (!selectedMonth && selectedDate !== lastOpenedDay)
+  if (!selectedMonth && selectedDate !== lastOpenedDay) {
     setLastOpenedDay(selectedDate);
+  }
 
-  const selectDate = (date: string) =>
-    router.push(date === today ? '/' : `/?date=${date}`, { scroll: false });
+  function selectDate(date: string) {
+    return router.push(date === today ? '/' : `/?date=${date}`, {
+      scroll: false,
+    });
+  }
 
-  const selectMonth = (month: string) =>
-    router.push(`/?month=${month}`, { scroll: false });
+  function selectMonth(month: string) {
+    return router.push(`/?month=${month}`, { scroll: false });
+  }
 
   return (
     <div className='gap-planner flex w-full flex-1 flex-col'>

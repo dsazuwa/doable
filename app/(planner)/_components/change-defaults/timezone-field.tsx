@@ -58,21 +58,24 @@ function formatTimeZone(value: string, referenceTime: Date) {
     };
   } catch (error) {
     if (error instanceof RangeError) return;
+
     throw error;
   }
 }
+
+type TimezoneFieldProps = {
+  timezone: string;
+  browserTimezone: string;
+  referenceTime: Date;
+  onChange: (timezone: string) => void;
+};
 
 export function TimezoneField({
   timezone,
   browserTimezone,
   referenceTime,
   onChange,
-}: {
-  timezone: string;
-  browserTimezone: string;
-  referenceTime: Date;
-  onChange: (timezone: string) => void;
-}) {
+}: TimezoneFieldProps) {
   const id = useId();
 
   const timeZones = useMemo(
@@ -112,7 +115,9 @@ export function TimezoneField({
         items={timezoneOptions}
         value={timezone || undefined}
         onValueChange={(value) => {
-          if (value !== null) onChange(value);
+          if (value !== null) {
+            onChange(value);
+          }
         }}
       >
         <SelectTrigger

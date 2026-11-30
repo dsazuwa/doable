@@ -27,5 +27,7 @@ export function focusNextFieldOnEnter(event: KeyboardEvent<HTMLFormElement>) {
       field.getClientRects().length > 0,
   );
   const index = fields.indexOf(target);
-  if (index !== -1) fields[index + 1]?.focus();
+  if (index !== -1) {
+    fields[index + 1]?.focus();
+  }
 }

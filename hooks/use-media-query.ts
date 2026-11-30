@@ -9,9 +9,15 @@ export function useMediaQuery(query: string, serverMatches = false): boolean {
     return {
       subscribe(onChange: () => void) {
         mediaQuery?.addEventListener('change', onChange);
-        return () => mediaQuery?.removeEventListener('change', onChange);
+
+        return () => {
+          mediaQuery?.removeEventListener('change', onChange);
+        };
       },
-      getSnapshot: () => mediaQuery?.matches ?? serverMatches,
+
+      getSnapshot() {
+        return mediaQuery?.matches ?? serverMatches;
+      },
     };
   }, [query, serverMatches]);
 

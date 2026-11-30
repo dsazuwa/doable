@@ -20,6 +20,16 @@ import {
 } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/hooks/use-media-query';
 
+type ResponsiveDialogProps = {
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  trigger: React.ReactElement;
+  title: string;
+  description: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
 export function ResponsiveDialog({
   children,
   footer,
@@ -28,15 +38,7 @@ export function ResponsiveDialog({
   description: desc,
   open,
   onOpenChange,
-}: {
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-  trigger: React.ReactElement;
-  title: string;
-  description: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+}: ResponsiveDialogProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)');
 
   const titleRef = useRef<HTMLHeadingElement>(null);

@@ -4,7 +4,9 @@ import LogoutButton from './logout-button';
 import PlannerNav from './planner-nav';
 import ThemeToggle from './theme-toggle';
 
-export default function AppBar({ currentMonth }: { currentMonth: string }) {
+type AppBarProps = { currentMonth: string };
+
+export default function AppBar({ currentMonth }: AppBarProps) {
   return (
     <header className='border-border border-b'>
       <div className='mx-auto grid w-full grid-cols-[1fr_auto] items-center sm:container sm:min-h-16 sm:grid-cols-[1fr_auto_auto] sm:gap-3 sm:px-4'>

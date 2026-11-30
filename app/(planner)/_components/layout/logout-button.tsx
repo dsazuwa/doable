@@ -13,12 +13,13 @@ export default function LogoutButton() {
     async () => {
       const result = await logout();
 
-      if (result.error)
+      if (result.error) {
         toast.add({
           type: 'error',
           title: 'Unable to log out',
           description: result.error,
         });
+      }
 
       return result;
     },

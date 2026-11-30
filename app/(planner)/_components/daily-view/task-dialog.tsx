@@ -38,22 +38,25 @@ const durations = Array.from({ length: (4 * 60) / 15 }, (_, index) => {
   };
 });
 
+type TaskDialogProps = {
+  categories: readonly TaskCategory[];
+  timezone: string;
+  date: string;
+  task?: Task;
+};
+
 export function TaskDialog({
   categories,
   timezone,
   date,
   task,
-}: {
-  categories: readonly TaskCategory[];
-  timezone: string;
-  date: string;
-  task?: Task;
-}) {
+}: TaskDialogProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const [operation, setOperation] = useState<'save' | 'delete'>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
+
   const saving = operation !== undefined;
   const dialogTitle = task ? 'Edit task' : 'Add task';
   const submitLabel = task ? 'Save changes' : 'Add task';
@@ -63,14 +66,10 @@ export function TaskDialog({
   const deleteTaskButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (open && confirmDelete) keepTaskButton.current?.focus();
+    if (open && confirmDelete) {
+      keepTaskButton.current?.focus();
+    }
   }, [open, confirmDelete]);
-
-  function keepTask() {
-    setError('');
-    setConfirmDelete(false);
-    requestAnimationFrame(() => deleteTaskButton.current?.focus());
-  }
 
   const categoryOptions = categories.map(({ id, name }) => ({
     value: id,
@@ -89,8 +88,17 @@ export function TaskDialog({
         ]
       : durations;
 
+  function keepTask() {
+    setError('');
+    setConfirmDelete(false);
+    requestAnimationFrame(() => {
+      deleteTaskButton.current?.focus();
+    });
+  }
+
   function changeOpen(nextOpen: boolean) {
     if (saving) return;
+
     if (nextOpen) {
       setError('');
       setConfirmDelete(false);
@@ -112,6 +120,7 @@ export function TaskDialog({
 
     if (!title) {
       setError('Enter what you want to focus on.');
+
       return;
     }
 
@@ -121,6 +130,7 @@ export function TaskDialog({
       !durationOptions.some(({ value }) => value === duration)
     ) {
       setError('Choose a focus area, start time, and duration.');
+
       return;
     }
 
@@ -144,6 +154,7 @@ export function TaskDialog({
 
       if (error) {
         setError(error);
+
         return;
       }
 
@@ -164,6 +175,7 @@ export function TaskDialog({
       const error = await deleteScheduledTask(task.id);
       if (error) {
         setError(error);
+
         return;
       }
 

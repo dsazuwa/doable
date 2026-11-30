@@ -21,21 +21,27 @@ export function toDefaultsDraft(
   };
 }
 
+type DefaultsDraftValidation =
+  { data: PlannerDefaults; error?: never } | { error: string };
+
 export function validateDefaultsDraft(
   draft: DefaultsDraft,
-): { data: PlannerDefaults; error?: never } | { error: string } {
-  if (draft.categories.length === 0)
+): DefaultsDraftValidation {
+  if (draft.categories.length === 0) {
     return { error: 'Add at least one category.' };
+  }
 
   const targetMinutes = Number(draft.targetHours) * 60;
-  if (targetMinutes < 15 || targetMinutes > 1440 || targetMinutes % 15 !== 0)
+  if (targetMinutes < 15 || targetMinutes > 1440 || targetMinutes % 15 !== 0) {
     return {
       error:
         'Choose a daily target from 15 minutes to 24 hours in 15-minute increments.',
     };
+  }
 
-  if (draft.categories.length > MAX_CATEGORIES)
+  if (draft.categories.length > MAX_CATEGORIES) {
     return { error: `Choose up to ${MAX_CATEGORIES} categories.` };
+  }
 
   const categories = draft.categories.map(({ id, name, color, icon }) => ({
     id,
@@ -44,8 +50,9 @@ export function validateDefaultsDraft(
     icon,
   }));
 
-  if (categories.some(({ name }) => !name))
+  if (categories.some(({ name }) => !name)) {
     return { error: 'Enter a name for every category.' };
+  }
 
   return {
     data: {
@@ -66,6 +73,7 @@ export function arePlannerDefaultsEqual(
     next.categories.length === saved.categories.length &&
     next.categories.every(({ id, name, color, icon }, index) => {
       const category = saved.categories[index];
+
       return (
         id === category.id &&
         name === category.name &&

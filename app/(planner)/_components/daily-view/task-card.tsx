@@ -40,7 +40,9 @@ export default function TaskCard({
     setError('');
     try {
       const error = await setScheduledTaskCompleted(task.id, completed);
-      if (error) setError(error);
+      if (error) {
+        setError(error);
+      }
     } catch {
       setError('Unable to update task completion.');
     } finally {

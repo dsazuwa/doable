@@ -27,14 +27,16 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   );
 }
 
+type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
+  size?: 'sm' | 'default';
+};
+
 function SelectTrigger({
   className,
   size = 'default',
   children,
   ...props
-}: SelectPrimitive.Trigger.Props & {
-  size?: 'sm' | 'default';
-}) {
+}: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot='select-trigger'
@@ -127,6 +129,7 @@ function SelectItem({
       <SelectPrimitive.ItemText className='flex flex-1 shrink-0 gap-2 whitespace-nowrap'>
         {children}
       </SelectPrimitive.ItemText>
+
       <SelectPrimitive.ItemIndicator
         render={
           <span className='pointer-events-none absolute right-2 flex size-4 items-center justify-center' />

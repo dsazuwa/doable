@@ -13,6 +13,7 @@ export function isValidTimeZone(
 
   try {
     new Intl.DateTimeFormat('en-GB', { timeZone });
+
     return true;
   } catch {
     return false;
@@ -24,6 +25,7 @@ export function resolvePlannerTimezone(
   browserTimezone: string | undefined,
 ): string {
   if (isValidTimeZone(accountTimezone)) return accountTimezone;
+
   return isValidTimeZone(browserTimezone) ? browserTimezone : 'UTC';
 }
 
@@ -36,21 +38,24 @@ export function getDateKey(date: Date, timeZone: string): string {
     day: '2-digit',
   }).formatToParts(date);
 
-  const part = (type: string) =>
-    parts.find((value) => value.type === type)!.value;
+  function part(type: string) {
+    return parts.find((value) => value.type === type)!.value;
+  }
 
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
 /** UTC is used only as a calendar arithmetic carrier, not a planner instant. */
 export function parseDateKey(key: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < MIN_DATE || key > MAX_DATE)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < MIN_DATE || key > MAX_DATE) {
     throw new RangeError(`Invalid date key: ${key}`);
+  }
 
   const date = new Date(`${key}T00:00:00Z`);
 
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== key)
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== key) {
     throw new RangeError(`Invalid date key: ${key}`);
+  }
 
   return date;
 }
@@ -60,6 +65,7 @@ export function isDateKey(value: unknown): value is string {
 
   try {
     parseDateKey(value);
+
     return true;
   } catch {
     return false;
@@ -73,6 +79,7 @@ export function isMonthKey(value: unknown): value is string {
 export function addDays(key: string, amount: number): string {
   const date = parseDateKey(key);
   date.setUTCDate(date.getUTCDate() + amount);
+
   return date.toISOString().slice(0, 10);
 }
 
@@ -97,7 +104,15 @@ export function formatMonth(month: string): string {
   return formatDate(`${month}-01`, { month: 'long', year: 'numeric' });
 }
 
-export function getWeekDays(selectedDate: string, today: string) {
+type WeekDay = {
+  dateKey: string;
+  dayName: string;
+  dayNumber: number;
+  isSelected: boolean;
+  isToday: boolean;
+};
+
+export function getWeekDays(selectedDate: string, today: string): WeekDay[] {
   const offset = (parseDateKey(selectedDate).getUTCDay() - WEEK_START + 7) % 7;
 
   return Array.from({ length: 7 }, (_, index) =>

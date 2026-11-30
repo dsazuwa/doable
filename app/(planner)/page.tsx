@@ -25,7 +25,9 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect('/login');
+  if (!user) {
+    redirect('/login');
+  }
 
   const { date, month } = await searchParams;
   const defaultsResult = await getPlannerDefaultsAction();
@@ -39,12 +41,22 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   const minMonth = minDate.slice(0, 7);
 
   if (date !== undefined) {
-    if (!isDateKey(date)) redirect('/');
-    if (date < minDate) redirect(`/?date=${minDate}`);
-    if (month !== undefined) redirect(`/?date=${date}`);
+    if (!isDateKey(date)) {
+      redirect('/');
+    }
+    if (date < minDate) {
+      redirect(`/?date=${minDate}`);
+    }
+    if (month !== undefined) {
+      redirect(`/?date=${date}`);
+    }
   } else if (month !== undefined) {
-    if (!isMonthKey(month)) redirect(`/?month=${today.slice(0, 7)}`);
-    if (month < minMonth) redirect(`/?month=${minMonth}`);
+    if (!isMonthKey(month)) {
+      redirect(`/?month=${today.slice(0, 7)}`);
+    }
+    if (month < minMonth) {
+      redirect(`/?month=${minMonth}`);
+    }
   }
 
   const selectedMonth = typeof month === 'string' ? month : undefined;

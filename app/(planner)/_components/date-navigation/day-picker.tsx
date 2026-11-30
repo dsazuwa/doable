@@ -14,31 +14,35 @@ import {
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
+type DayPickerProps = {
+  selectedDate: string;
+  today: string;
+  onSelect: (date: string) => void;
+  minDate: string;
+};
+
 export default function DayPicker({
   selectedDate,
   today,
   onSelect,
   minDate,
-}: {
-  selectedDate: string;
-  today: string;
-  onSelect: (date: string) => void;
-  minDate: string;
-}) {
+}: DayPickerProps) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(selectedDate.slice(0, 7));
 
-  const changeMonth = (offset: number) => {
+  function changeMonth(offset: number) {
     const date = parseDateKey(`${month}-01`);
     date.setUTCMonth(date.getUTCMonth() + offset);
     setMonth(date.toISOString().slice(0, 7));
-  };
+  }
 
   return (
     <DatePickerPopover
       open={open}
       onOpenChange={(nextOpen) => {
-        if (nextOpen) setMonth(selectedDate.slice(0, 7));
+        if (nextOpen) {
+          setMonth(selectedDate.slice(0, 7));
+        }
         setOpen(nextOpen);
       }}
       dateTime={selectedDate}

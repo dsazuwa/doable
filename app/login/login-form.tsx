@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-export default function LoginForm({ displayName }: { displayName?: string }) {
+type LoginFormProps = { displayName?: string };
+
+export default function LoginForm({ displayName }: LoginFormProps) {
   const [state, login, pending] = useActionState(loginWithPassword, {
     error: undefined,
   });

@@ -66,17 +66,14 @@ const iconOptions = [
 
 type PlannerIcon = (typeof iconOptions)[number]['value'];
 
-export function IconPicker({
-  label,
-  color,
-  icon,
-  onChange,
-}: {
+type IconPickerProps = {
   label: string;
   color?: TaskColor;
   icon: string;
   onChange: (icon: PlannerIcon) => void;
-}) {
+};
+
+export function IconPicker({ label, color, icon, onChange }: IconPickerProps) {
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const selectedIcon =
     iconOptions.find(({ value }) => value === icon) ?? iconOptions[0];

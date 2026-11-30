@@ -14,14 +14,18 @@ export default function BrowserTimezoneSync() {
     if (!timezone) return;
 
     const cookie = `${BROWSER_TIME_ZONE_COOKIE}=${timezone}`;
-    const hasTimezoneCookie = () =>
-      document.cookie.split('; ').includes(cookie);
+
+    function hasTimezoneCookie() {
+      return document.cookie.split('; ').includes(cookie);
+    }
 
     if (hasTimezoneCookie()) return;
 
     // eslint-disable-next-line unicorn-x/no-document-cookie -- Keep cookie writes available in browsers without Cookie Store.
     document.cookie = `${cookie}; Path=/; SameSite=Lax; Max-Age=31536000`;
-    if (hasTimezoneCookie()) router.refresh();
+    if (hasTimezoneCookie()) {
+      router.refresh();
+    }
   }, [router, timezone]);
 
   // eslint-disable-next-line unicorn-x/no-null -- This component renders no UI.

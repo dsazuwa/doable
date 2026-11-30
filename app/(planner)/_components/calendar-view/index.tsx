@@ -7,6 +7,17 @@ import MonthPicker from '../date-navigation/month-picker';
 import LoadError from '../load-error';
 import CalendarPanel from './calendar-panel';
 
+type CalendarViewProps = {
+  month: string;
+  today: string;
+  minDate: string;
+  lastOpenedDay: string | undefined;
+  summary: PlanSummaryByMonth | undefined;
+  onSelectMonth: (month: string) => void;
+  onSelectDate: (date: string) => void;
+  onRetry: () => void;
+};
+
 export default function CalendarView({
   month,
   today,
@@ -16,21 +27,12 @@ export default function CalendarView({
   onSelectMonth,
   onSelectDate,
   onRetry,
-}: {
-  month: string;
-  today: string;
-  minDate: string;
-  lastOpenedDay: string | undefined;
-  summary: PlanSummaryByMonth | undefined;
-  onSelectMonth: (month: string) => void;
-  onSelectDate: (date: string) => void;
-  onRetry: () => void;
-}) {
-  const changeMonth = (offset: number) => {
+}: CalendarViewProps) {
+  function changeMonth(offset: number) {
     const date = parseDateKey(`${month}-01`);
     date.setUTCMonth(date.getUTCMonth() + offset);
     onSelectMonth(date.toISOString().slice(0, 7));
-  };
+  }
 
   return (
     <>

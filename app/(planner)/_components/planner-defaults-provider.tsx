@@ -15,21 +15,27 @@ type PlannerDefaultsContextValue = {
   setDialogOpen: (open: boolean) => void;
 };
 
+type PlannerDefaultsDialogState = {
+  open: boolean;
+  openedAt?: Date;
+};
+
 const PlannerDefaultsContext = createContext<
   PlannerDefaultsContextValue | undefined
 >(undefined);
 
+type PlannerDefaultsProviderProps = {
+  result: PlannerDefaultsResult;
+  children: ReactNode;
+};
+
 export function PlannerDefaultsProvider({
   result,
   children,
-}: {
-  result: PlannerDefaultsResult;
-  children: ReactNode;
-}) {
-  const [dialog, setDialog] = useState<{
-    open: boolean;
-    openedAt?: Date;
-  }>({ open: false });
+}: PlannerDefaultsProviderProps) {
+  const [dialog, setDialog] = useState<PlannerDefaultsDialogState>({
+    open: false,
+  });
 
   function setDialogOpen(open: boolean) {
     const openedAt = open ? new Date() : undefined;

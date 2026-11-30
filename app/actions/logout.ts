@@ -6,7 +6,9 @@ import { redirect } from 'next/navigation';
 
 import { createClient } from '@/lib/supabase/server';
 
-export async function logout(): Promise<{ error?: string }> {
+type LogoutResult = { error?: string };
+
+export async function logout(): Promise<LogoutResult> {
   try {
     const supabase = createClient(await cookies());
     const { error } = await supabase.auth.signOut({ scope: 'local' });

@@ -2,7 +2,9 @@ import { Sun } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-export default function Logo({ stacked = false }: { stacked?: boolean }) {
+type LogoProps = { stacked?: boolean };
+
+export default function Logo({ stacked = false }: LogoProps) {
   return (
     <span
       className={cn(

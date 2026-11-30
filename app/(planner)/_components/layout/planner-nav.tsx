@@ -8,7 +8,9 @@ import { useSearchParams } from 'next/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { isDateKey, isMonthKey } from '@/lib/dates';
 
-export default function PlannerNav({ currentMonth }: { currentMonth: string }) {
+type PlannerNavProps = { currentMonth: string };
+
+export default function PlannerNav({ currentMonth }: PlannerNavProps) {
   const searchParams = useSearchParams();
   const date = searchParams.get('date');
   const month = searchParams.get('month');
@@ -41,7 +43,9 @@ export default function PlannerNav({ currentMonth }: { currentMonth: string }) {
           prefetch={false}
           aria-current={active ? 'page' : undefined}
           onNavigate={(event) => {
-            if (active) event.preventDefault();
+            if (active) {
+              event.preventDefault();
+            }
           }}
           className={buttonVariants({
             variant: active ? 'secondary' : 'ghost',

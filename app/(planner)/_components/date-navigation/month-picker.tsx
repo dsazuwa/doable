@@ -9,6 +9,7 @@ import { formatDate, formatMonth, MAX_YEAR } from '@/lib/dates';
 
 const months = Array.from({ length: 12 }, (_, index) => {
   const value = String(index + 1).padStart(2, '0');
+
   return {
     value,
     label: formatDate(`2000-${value}-01`, { month: 'short' }),
@@ -16,15 +17,17 @@ const months = Array.from({ length: 12 }, (_, index) => {
   };
 });
 
+type MonthPickerProps = {
+  month: string;
+  onSelect: (month: string) => void;
+  minDate: string;
+};
+
 export default function MonthPicker({
   month,
   onSelect,
   minDate,
-}: {
-  month: string;
-  onSelect: (month: string) => void;
-  minDate: string;
-}) {
+}: MonthPickerProps) {
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(month.slice(0, 4));
   const numericYear = Number(year);
@@ -39,7 +42,9 @@ export default function MonthPicker({
       label={formatMonth(month)}
       open={open}
       onOpenChange={(nextOpen) => {
-        if (nextOpen) setYear(month.slice(0, 4));
+        if (nextOpen) {
+          setYear(month.slice(0, 4));
+        }
         setOpen(nextOpen);
       }}
     >
@@ -80,6 +85,7 @@ export default function MonthPicker({
       <div className='grid grid-cols-3 gap-2'>
         {months.map(({ value, label, name }) => {
           const date = `${String(numericYear).padStart(4, '0')}-${value}`;
+
           return (
             <Button
               key={value}

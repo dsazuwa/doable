@@ -10,15 +10,17 @@ import {
 import type { PlannerCategory } from '@/lib/types';
 import { CategoryIcon } from '../category-icon';
 
+type ArchivedCategoriesProps = {
+  archivedCategories: PlannerCategory[];
+  canRestore: boolean;
+  onRestore: (category: PlannerCategory) => void;
+};
+
 export function ArchivedCategories({
   archivedCategories,
   canRestore,
   onRestore,
-}: {
-  archivedCategories: PlannerCategory[];
-  canRestore: boolean;
-  onRestore: (category: PlannerCategory) => void;
-}) {
+}: ArchivedCategoriesProps) {
   const count = archivedCategories.length;
 
   return (

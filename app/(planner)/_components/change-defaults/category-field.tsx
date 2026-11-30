@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import type { TaskCategory, TaskColor } from '@/lib/types';
 
 import { IconPicker } from './icon-picker';
@@ -31,6 +32,18 @@ const categoryRemoval = {
   delete: { label: 'Delete', Icon: Trash2 },
 };
 
+type CategoryFieldProps = {
+  category: TaskCategory;
+  index: number;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onChange: (changes: Partial<Omit<TaskCategory, 'id'>>) => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  removal: keyof typeof categoryRemoval;
+  onRemove: () => void;
+};
+
 export function CategoryField({
   category,
   index,
@@ -41,17 +54,7 @@ export function CategoryField({
   onMoveDown,
   removal,
   onRemove,
-}: {
-  category: TaskCategory;
-  index: number;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  onChange: (changes: Partial<Omit<TaskCategory, 'id'>>) => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  removal: keyof typeof categoryRemoval;
-  onRemove: () => void;
-}) {
+}: CategoryFieldProps) {
   const categoryLabel = category.name.trim() || `Category ${index + 1}`;
 
   const { label, Icon } = categoryRemoval[removal];
@@ -85,7 +88,9 @@ export function CategoryField({
         items={colors}
         value={category.color}
         onValueChange={(color) => {
-          if (color !== null) onChange({ color });
+          if (color !== null) {
+            onChange({ color });
+          }
         }}
       >
         <SelectTrigger
@@ -138,7 +143,7 @@ export function CategoryField({
           aria-label={`${label} ${categoryLabel}`}
           title={`${label} ${categoryLabel}`}
           onClick={onRemove}
-          className={removal === 'delete' ? 'text-destructive' : undefined}
+          className={cn(removal === 'delete' && 'text-destructive')}
         >
           <Icon aria-hidden='true' />
         </Button>

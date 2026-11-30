@@ -5,10 +5,9 @@ import type { ComponentProps } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-export function TooltipButton({
-  tooltip,
-  ...buttonProps
-}: ComponentProps<typeof Button> & { tooltip: string }) {
+type TooltipButtonProps = ComponentProps<typeof Button> & { tooltip: string };
+
+export function TooltipButton({ tooltip, ...buttonProps }: TooltipButtonProps) {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger delay={350} render={<Button {...buttonProps} />} />

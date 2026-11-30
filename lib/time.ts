@@ -15,8 +15,9 @@ export function formatDuration(minutes: number, includeUnit = true): string {
 
   if (hours === 0 && fraction) return `${fraction}${suffix}`;
 
-  if (hours > 0 && (fraction || remainder === 0))
+  if (hours > 0 && (fraction || remainder === 0)) {
     return `${hours}${fraction}${suffix}`;
+  }
 
   if (hours > 0) return `${hours}h ${remainder}m`;
 

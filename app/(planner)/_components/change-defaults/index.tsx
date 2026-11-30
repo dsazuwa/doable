@@ -31,6 +31,12 @@ import {
 } from './defaults-draft';
 import { TimezoneField } from './timezone-field';
 
+type DefaultsFormState = {
+  draft: DefaultsDraft;
+  error: string;
+  timezoneReferenceTime: Date;
+};
+
 export default function ChangeDefaultsDialog() {
   const {
     result: defaultsResult,
@@ -38,11 +44,13 @@ export default function ChangeDefaultsDialog() {
     dialogOpenedAt,
     setDialogOpen,
   } = usePlannerDefaultsDialog();
+  const browserTimezone = useBrowserTimezone();
+
   const settings = 'data' in defaultsResult ? defaultsResult : undefined;
   const defaults = settings?.data;
 
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(() => ({
+  const [form, setForm] = useState<DefaultsFormState>(() => ({
     draft: toDefaultsDraft(defaults, settings?.categories),
     error: '',
     timezoneReferenceTime: dialogOpenedAt ?? new Date(),
@@ -61,12 +69,14 @@ export default function ChangeDefaultsDialog() {
   const fieldId = useId();
   const formId = `${fieldId}-form`;
 
-  const browserTimezone = useBrowserTimezone();
   const { categories, archivedCategories, targetHours } = draft;
   const timezone = draft.timezone || browserTimezone;
   const canAddCategory = categories.length < MAX_CATEGORIES;
+
   function changeOpen(nextOpen: boolean) {
-    if (!saving) setDialogOpen(nextOpen);
+    if (!saving) {
+      setDialogOpen(nextOpen);
+    }
   }
 
   function updateDraft(changes: Partial<DefaultsDraft>) {
@@ -133,12 +143,14 @@ export default function ChangeDefaultsDialog() {
     const validation = validateDefaultsDraft({ ...draft, timezone });
     if (!('data' in validation)) {
       showFormError(validation.error);
+
       return;
     }
 
     const nextDefaults = validation.data;
     if (defaults && arePlannerDefaultsEqual(nextDefaults, defaults)) {
       setDialogOpen(false);
+
       return;
     }
 
@@ -150,6 +162,7 @@ export default function ChangeDefaultsDialog() {
 
       if (result.error) {
         showFormError(result.error);
+
         return;
       }
 
