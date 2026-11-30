@@ -22,22 +22,3 @@ export function formatDuration(minutes: number, includeUnit = true): string {
 
   return `${remainder}m`; // Fallback only if non-15m data ever enters the database
 }
-
-export function getMinutesSinceMidnight(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
-
-/** Format an end time in the planner's clock, including any day rollover. */
-export function getEndTime(startTime: string, durationMinutes: number) {
-  const totalMinutes = getMinutesSinceMidnight(startTime) + durationMinutes;
-  const daysLater = Math.floor(totalMinutes / (24 * 60));
-  const clockMinutes = totalMinutes % (24 * 60);
-  const time = `${String(Math.floor(clockMinutes / 60)).padStart(2, '0')}:${String(
-    clockMinutes % 60,
-  ).padStart(2, '0')}`;
-
-  return daysLater > 0
-    ? `${time} (+${daysLater} ${daysLater === 1 ? 'day' : 'days'})`
-    : time;
-}

@@ -97,14 +97,13 @@ export function TimezoneField({
 
   return (
     <Field className='gap-2'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
+      <div className='flex flex-wrap items-end justify-between gap-2'>
         <FieldLabel htmlFor={id}>Timezone</FieldLabel>
 
         <Button
           type='button'
           variant='outline'
-          size='xs'
-          className='text-xxs'
+          className='max-sm:min-h-10'
           disabled={!browserTimezone || timezone === browserTimezone}
           onClick={() => onChange(browserTimezone)}
         >
@@ -123,7 +122,6 @@ export function TimezoneField({
       >
         <SelectTrigger
           id={id}
-          size='sm'
           className='border-input dark:bg-input/30 w-full min-w-0 px-3'
         >
           <SelectValue placeholder='Select a timezone' />

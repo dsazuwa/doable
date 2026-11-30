@@ -18,10 +18,12 @@ import { Separator } from '@/components/ui/separator';
 import { TooltipButton } from '@/components/ui/tooltip-button';
 import { focusNextFieldOnEnter } from '@/lib/form-navigation';
 import { useBrowserTimezone } from '@/hooks/use-browser-timezone';
-import { usePlannerDefaultsDialog } from '../../planner-defaults-provider';
-import { TotalAllocation } from '../total-allocation';
-import { CategoryField, type CategoryDraft } from './category-field';
+import { usePlannerDefaultsDialog } from '../planner-defaults-provider';
+import type { PlannerCategory, TaskCategory } from '@/lib/types';
+import { ArchivedCategories } from './archived-categories';
+import { CategoryField } from './category-field';
 import {
+  MAX_CATEGORIES,
   toDefaultsDraft,
   validateDefaultsDraft,
   type DefaultsDraft,
@@ -35,11 +37,12 @@ export default function ChangeDefaultsDialog() {
     dialogOpenedAt,
     setDialogOpen,
   } = usePlannerDefaultsDialog();
-  const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
+  const settings = 'data' in defaultsResult ? defaultsResult : undefined;
+  const defaults = settings?.data;
 
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(() => ({
-    draft: toDefaultsDraft(defaults),
+    draft: toDefaultsDraft(defaults, settings?.categories),
     error: '',
     timezoneReferenceTime: dialogOpenedAt ?? new Date(),
   }));
@@ -47,7 +50,7 @@ export default function ChangeDefaultsDialog() {
   // Start a fresh draft for each opening, including openings from Daily View.
   if (dialogOpenedAt && dialogOpenedAt !== form.timezoneReferenceTime) {
     setForm({
-      draft: toDefaultsDraft(defaults),
+      draft: toDefaultsDraft(defaults, settings?.categories),
       error: '',
       timezoneReferenceTime: dialogOpenedAt,
     });
@@ -58,16 +61,9 @@ export default function ChangeDefaultsDialog() {
   const formId = `${fieldId}-form`;
 
   const browserTimezone = useBrowserTimezone();
-  const { categories, targetHours } = draft;
+  const { categories, archivedCategories, targetHours } = draft;
   const timezone = draft.timezone || browserTimezone;
-
-  const allocatedHours = categories.reduce(
-    (total, category) => total + Number(category.hours),
-    0,
-  );
-  const allocationMatches =
-    targetHours !== '' && allocatedHours === Number(targetHours);
-
+  const canAddCategory = categories.length < MAX_CATEGORIES;
   function changeOpen(nextOpen: boolean) {
     if (!saving) setDialogOpen(nextOpen);
   }
@@ -86,7 +82,7 @@ export default function ChangeDefaultsDialog() {
 
   function updateCategory(
     id: string,
-    changes: Partial<Omit<CategoryDraft, 'id'>>,
+    changes: Partial<Omit<TaskCategory, 'id'>>,
   ) {
     updateDraft({
       categories: categories.map((category) =>
@@ -105,6 +101,29 @@ export default function ChangeDefaultsDialog() {
     updateDraft({ categories: reordered });
   }
 
+  function removeCategory(category: PlannerCategory) {
+    const wasArchived = settings?.categories.some(
+      ({ id, archived }) => id === category.id && archived,
+    );
+
+    updateDraft({
+      categories: categories.filter(({ id }) => id !== category.id),
+      archivedCategories:
+        category.hasTasks || wasArchived
+          ? [...archivedCategories, { ...category, archived: true }]
+          : archivedCategories,
+    });
+  }
+
+  function restoreCategory(category: PlannerCategory) {
+    updateDraft({
+      categories: [...categories, { ...category, archived: false }],
+      archivedCategories: archivedCategories.filter(
+        ({ id }) => id !== category.id,
+      ),
+    });
+  }
+
   async function submitForm(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -116,11 +135,31 @@ export default function ChangeDefaultsDialog() {
       return;
     }
 
+    const nextDefaults = validation.data;
+    if (
+      defaults &&
+      nextDefaults.timezone === defaults.timezone &&
+      nextDefaults.targetMinutes === defaults.targetMinutes &&
+      nextDefaults.categories.length === defaults.categories.length &&
+      nextDefaults.categories.every(({ id, name, color, icon }, index) => {
+        const saved = defaults.categories[index];
+        return (
+          id === saved.id &&
+          name === saved.name &&
+          color === saved.color &&
+          icon === saved.icon
+        );
+      })
+    ) {
+      setDialogOpen(false);
+      return;
+    }
+
     setSaving(true);
     showFormError('');
 
     try {
-      const result = await changePlannerDefaultsAction(validation.data);
+      const result = await changePlannerDefaultsAction(nextDefaults);
 
       if (result.error) {
         showFormError(result.error);
@@ -139,8 +178,8 @@ export default function ChangeDefaultsDialog() {
     <ResponsiveDialog
       open={dialogOpen}
       onOpenChange={changeOpen}
-      title='Your day, by default.'
-      description='Choose the categories and hours for new daily plans. Previously saved plans keep their categories and progress.'
+      title={defaults ? 'Planner settings' : 'Set up your planner'}
+      description='Choose the categories and daily target for new plans. Previously saved plans keep their categories and progress.'
 
       trigger={
         <TooltipButton
@@ -183,44 +222,41 @@ export default function ChangeDefaultsDialog() {
         onKeyDown={focusNextFieldOnEnter}
         onSubmit={submitForm}
       >
-        <TimezoneField
-          timezone={timezone}
-          browserTimezone={browserTimezone}
-          referenceTime={timezoneReferenceTime}
-          onChange={(value) => updateDraft({ timezone: value })}
-        />
+        <FieldSet className='min-w-0 gap-4'>
+          <FieldLegend className='mb-0'>Defaults</FieldLegend>
 
-        <Field className='gap-2'>
-          <FieldLabel htmlFor={`${fieldId}-target-hours`}>
-            Target hours
-          </FieldLabel>
-
-          <Input
-            id={`${fieldId}-target-hours`}
-            name='targetHours'
-            type='number'
-            min={0.25}
-            max={24}
-            step={0.25}
-            value={targetHours}
-            onChange={(event) =>
-              updateDraft({ targetHours: event.target.value })
-            }
-            required
+          <TimezoneField
+            timezone={timezone}
+            browserTimezone={browserTimezone}
+            referenceTime={timezoneReferenceTime}
+            onChange={(value) => updateDraft({ timezone: value })}
           />
-        </Field>
+
+          <Field className='gap-2'>
+            <FieldLabel htmlFor={`${fieldId}-target-hours`}>
+              Target hours
+            </FieldLabel>
+
+            <Input
+              id={`${fieldId}-target-hours`}
+              name='targetHours'
+              type='number'
+              min={0.25}
+              max={24}
+              step={0.25}
+              value={targetHours}
+              onChange={(event) =>
+                updateDraft({ targetHours: event.target.value })
+              }
+              required
+            />
+          </Field>
+        </FieldSet>
 
         <Separator />
 
         <FieldSet className='min-w-0 gap-4'>
-          <FieldLegend className='mb-1'>
-            Categories &amp; default hours
-          </FieldLegend>
-
-          <p className='text-muted-foreground text-sm'>
-            Rename, add, or remove categories. Enter hours in 15-minute
-            increments, e.g. 0.25 hrs.
-          </p>
+          <FieldLegend className='mb-4.25'>Categories</FieldLegend>
 
           {categories.length > 0 ? (
             <div className='grid gap-5'>
@@ -234,13 +270,8 @@ export default function ChangeDefaultsDialog() {
                   onChange={(changes) => updateCategory(category.id, changes)}
                   onMoveUp={() => moveCategory(index, -1)}
                   onMoveDown={() => moveCategory(index, 1)}
-                  onRemove={() =>
-                    updateDraft({
-                      categories: categories.filter(
-                        ({ id }) => id !== category.id,
-                      ),
-                    })
-                  }
+                  removal={category.hasTasks ? 'archive' : 'delete'}
+                  onRemove={() => removeCategory(category)}
                 />
               ))}
             </div>
@@ -255,7 +286,7 @@ export default function ChangeDefaultsDialog() {
             type='button'
             variant='outline'
             className='justify-self-start'
-            disabled={categories.length >= 8}
+            disabled={!canAddCategory}
             onClick={() =>
               updateDraft({
                 categories: [
@@ -263,9 +294,10 @@ export default function ChangeDefaultsDialog() {
                   {
                     id: crypto.randomUUID(),
                     name: '',
-                    hours: '0',
                     color: 'sage',
                     icon: 'tag',
+                    archived: false,
+                    hasTasks: false,
                   },
                 ],
               })
@@ -273,15 +305,24 @@ export default function ChangeDefaultsDialog() {
           >
             <Plus aria-hidden='true' />
             Add category{' '}
-            <span className='text-muted-foreground'>{categories.length}/8</span>
+            <span className='text-muted-foreground'>
+              {categories.length}/{MAX_CATEGORIES}
+            </span>
           </Button>
-
-          <TotalAllocation
-            allocatedHours={allocatedHours}
-            targetHours={targetHours}
-            balanced={allocationMatches}
-          />
         </FieldSet>
+
+        {settings && archivedCategories.length > 0 && (
+          <>
+            <Separator />
+
+            <ArchivedCategories
+              key={dialogOpenedAt?.getTime()}
+              archivedCategories={archivedCategories}
+              canRestore={canAddCategory}
+              onRestore={restoreCategory}
+            />
+          </>
+        )}
 
         <FieldError>{defaultsResult.error || error}</FieldError>
       </form>

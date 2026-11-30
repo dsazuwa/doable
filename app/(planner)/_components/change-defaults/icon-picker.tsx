@@ -89,14 +89,14 @@ export function IconPicker({
           <Button
             type='button'
             variant='outline'
-            size='icon-sm'
+            size='icon'
             className='shrink-0'
             aria-label={`${label}. Current icon: ${selectedIcon.label}`}
             style={color ? { color: `var(--task-${color})` } : undefined}
           />
         }
       >
-        <Icon aria-hidden='true' strokeWidth={3} />
+        <Icon aria-hidden='true' strokeWidth={2} />
       </PopoverTrigger>
 
       <PopoverContent align='start' className='grid w-auto grid-cols-4 gap-1'>

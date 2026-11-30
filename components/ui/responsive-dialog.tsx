@@ -70,10 +70,14 @@ export function ResponsiveDialog({
         className='md:max-h-[calc(100dvh-2rem)] md:max-w-2xl md:grid-rows-[auto_minmax(0,1fr)_auto]'
       >
         <Modal.Header className='border-border border-b px-4 py-6 md:px-6'>
-          <Modal.Title ref={titleRef} tabIndex={-1}>
+          <Modal.Title
+            ref={titleRef}
+            tabIndex={-1}
+            className='text-left text-xl leading-tight md:text-2xl'
+          >
             {title}
           </Modal.Title>
-          <Modal.Description>{desc}</Modal.Description>
+          <Modal.Description className='text-left'>{desc}</Modal.Description>
         </Modal.Header>
 
         <div className='min-h-0 overflow-y-auto px-4 py-6 md:px-6'>

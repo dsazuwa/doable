@@ -1,8 +1,7 @@
-import type { DailyPlan, PlannerDefaults, TaskCategory } from './types';
+import type { DailyPlan, TaskCategory } from './types';
 
 export type CategorySummary = {
   category: TaskCategory;
-  allocatedMinutes: number;
   plannedMinutes: number;
   completedMinutes: number;
 };
@@ -16,11 +15,10 @@ export type DailySummaryData = {
 
 export function getDailySummary(
   plan: DailyPlan,
-  categories: PlannerDefaults['categories'],
+  categories: TaskCategory[],
 ): DailySummaryData {
   const rows: CategorySummary[] = categories.map((category) => ({
     category,
-    allocatedMinutes: category.minutes,
     plannedMinutes: 0,
     completedMinutes: 0,
   }));

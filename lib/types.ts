@@ -17,10 +17,15 @@ export type TaskCategory = {
   icon: string; // Lucide icon name saved with the category
 };
 
+export type PlannerCategory = TaskCategory & {
+  archived: boolean;
+  hasTasks: boolean;
+};
+
 export type PlannerDefaults = {
   timezone: string;
   targetMinutes: number;
-  categories: Array<TaskCategory & { minutes: number }>;
+  categories: TaskCategory[];
 };
 
 export type DailyPlanSnapshot = {
@@ -28,7 +33,7 @@ export type DailyPlanSnapshot = {
   date: string;
   timezone: string;
   targetMinutes: number;
-  categories: PlannerDefaults['categories'];
+  categories: TaskCategory[];
 };
 
 export type CalendarDaySummary = {

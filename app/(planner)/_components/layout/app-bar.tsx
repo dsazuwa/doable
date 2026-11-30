@@ -1,5 +1,5 @@
 import Logo from '@/components/logo';
-import ChangeDefaultsDialog from '../settings/change-defaults';
+import ChangeDefaultsDialog from '../change-defaults';
 import LogoutButton from './logout-button';
 import PlannerNav from './planner-nav';
 import ThemeToggle from './theme-toggle';

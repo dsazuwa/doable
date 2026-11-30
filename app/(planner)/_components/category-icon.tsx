@@ -13,21 +13,8 @@ type CategoryIconProps = LucideProps & {
   name: TaskCategory['icon'];
 };
 
-export function CategoryIcon({
-  name,
-  strokeWidth = 2,
-  ...props
-}: CategoryIconProps) {
-  if (!supportedIcons.has(name)) {
-    return <BookOpen strokeWidth={strokeWidth} {...props} />;
-  }
+export function CategoryIcon({ name, ...props }: CategoryIconProps) {
+  if (!supportedIcons.has(name)) return <BookOpen {...props} />;
 
-  return (
-    <DynamicIcon
-      key={name}
-      name={name as IconName}
-      strokeWidth={strokeWidth}
-      {...props}
-    />
-  );
+  return <DynamicIcon key={name} name={name as IconName} {...props} />;
 }

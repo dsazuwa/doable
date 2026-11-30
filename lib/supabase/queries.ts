@@ -1,9 +1,11 @@
 import type { createClient } from '@/lib/supabase/server';
 import type {
   DailyPlanSnapshot,
+  PlannerCategory,
   PlannerDefaults,
   PlanSummaryByMonth,
   Task,
+  TaskCategory,
 } from '@/lib/types';
 
 type CalendarDaySummaryRow = {
@@ -40,9 +42,9 @@ type DailyScheduleRow = {
 };
 
 type PlannerDefaultsRow = {
-  timezone: string;
-  target_minutes: number;
-  categories: PlannerDefaults['categories'];
+  timezone: string | null;
+  target_minutes: number | null;
+  categories: (TaskCategory & { archived: boolean; has_tasks: boolean })[];
 };
 
 export async function getPlannerDefaults(
@@ -51,18 +53,31 @@ export async function getPlannerDefaults(
   const { data, error } = await supabase
     .schema('daily_focus')
     .rpc('get_planner_defaults')
-    .select('timezone, target_minutes, categories')
     .maybeSingle<PlannerDefaultsRow>();
 
-  if (!data) return { data: undefined, error };
+  if (error) return { error };
 
-  const { target_minutes, ...snapshot } = data;
-  const defaults: PlannerDefaults = {
-    ...snapshot,
-    targetMinutes: target_minutes,
+  const categories: PlannerCategory[] =
+    data?.categories.map(({ has_tasks, ...category }) => ({
+      ...category,
+      hasTasks: has_tasks,
+    })) ?? [];
+
+  const defaults: PlannerDefaults | undefined =
+    data && data.timezone !== null && data.target_minutes !== null
+      ? {
+          timezone: data.timezone,
+          targetMinutes: data.target_minutes,
+          categories: categories
+            .filter((category) => !category.archived)
+            .map(({ id, name, color, icon }) => ({ id, name, color, icon })),
+        }
+      : undefined;
+
+  return {
+    data: defaults,
+    categories,
   };
-
-  return { data: defaults, error: undefined };
 }
 
 export function changePlannerDefaults(

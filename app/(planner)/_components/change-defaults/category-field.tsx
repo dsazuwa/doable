@@ -1,13 +1,7 @@
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from '@/components/ui/input-group';
 import {
   Select,
   SelectContent,
@@ -15,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { TaskColor } from '@/lib/types';
+import type { TaskCategory, TaskColor } from '@/lib/types';
 
 import { IconPicker } from './icon-picker';
 
@@ -32,12 +26,9 @@ const colors: Record<TaskColor, string> = {
   slate: 'Slate',
 };
 
-export type CategoryDraft = {
-  id: string;
-  name: string;
-  hours: string;
-  color: TaskColor;
-  icon: string;
+const categoryRemoval = {
+  archive: { label: 'Archive', Icon: Archive },
+  delete: { label: 'Delete', Icon: Trash2 },
 };
 
 export function CategoryField({
@@ -48,22 +39,26 @@ export function CategoryField({
   onChange,
   onMoveUp,
   onMoveDown,
+  removal,
   onRemove,
 }: {
-  category: CategoryDraft;
+  category: TaskCategory;
   index: number;
   canMoveUp: boolean;
   canMoveDown: boolean;
-  onChange: (changes: Partial<Omit<CategoryDraft, 'id'>>) => void;
+  onChange: (changes: Partial<Omit<TaskCategory, 'id'>>) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
+  removal: keyof typeof categoryRemoval;
   onRemove: () => void;
 }) {
   const categoryLabel = category.name.trim() || `Category ${index + 1}`;
 
+  const { label, Icon } = categoryRemoval[removal];
+
   return (
-    <div className='grid min-w-0 grid-cols-[minmax(6.25rem,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_6.25rem_8rem_auto]'>
-      <div className='col-span-3 flex min-w-0 items-center gap-2 sm:col-span-1'>
+    <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]'>
+      <div className='col-span-2 flex min-w-0 items-center gap-2 sm:col-span-1'>
         <IconPicker
           label={`Choose icon for ${categoryLabel}`}
           color={category.color}
@@ -72,6 +67,7 @@ export function CategoryField({
         />
 
         <Input
+          className='text-sm'
           aria-label={`Category ${index + 1} name`}
           placeholder='Category name'
           value={category.name}
@@ -85,25 +81,6 @@ export function CategoryField({
         />
       </div>
 
-      <InputGroup>
-        <InputGroupInput
-          aria-label={`Category ${index + 1} hours`}
-          type='number'
-          inputMode='decimal'
-          className='min-w-[calc(4ch+1.25rem)] [appearance:textfield] tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
-          value={category.hours}
-          onChange={(event) => onChange({ hours: event.target.value })}
-          min={0}
-          max={24}
-          step={0.25}
-          required
-        />
-
-        <InputGroupAddon align='inline-end' className='py-0 pr-3'>
-          <InputGroupText>hrs</InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-
       <Select
         items={colors}
         value={category.color}
@@ -113,7 +90,6 @@ export function CategoryField({
       >
         <SelectTrigger
           aria-label={`Category ${index + 1} colour`}
-          size='sm'
           className='border-input dark:bg-input/30 w-full min-w-0 px-2 sm:px-3'
         >
           <SelectValue className='min-w-0'>
@@ -136,7 +112,7 @@ export function CategoryField({
         <Button
           type='button'
           variant='ghost'
-          size='icon-sm'
+          size='icon'
           aria-label={`Move ${categoryLabel} up`}
           disabled={!canMoveUp}
           onClick={onMoveUp}
@@ -147,7 +123,7 @@ export function CategoryField({
         <Button
           type='button'
           variant='ghost'
-          size='icon-sm'
+          size='icon'
           aria-label={`Move ${categoryLabel} down`}
           disabled={!canMoveDown}
           onClick={onMoveDown}
@@ -158,12 +134,13 @@ export function CategoryField({
         <Button
           type='button'
           variant='ghost'
-          size='icon-sm'
-          aria-label={`Remove ${categoryLabel}`}
+          size='icon'
+          aria-label={`${label} ${categoryLabel}`}
+          title={`${label} ${categoryLabel}`}
           onClick={onRemove}
-          className='text-destructive'
+          className={removal === 'delete' ? 'text-destructive' : undefined}
         >
-          <Trash2 aria-hidden='true' />
+          <Icon aria-hidden='true' />
         </Button>
       </div>
     </div>
