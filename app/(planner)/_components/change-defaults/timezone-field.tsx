@@ -1,5 +1,4 @@
 import { useId, useMemo } from 'react';
-import { getTimeZones } from '@vvo/tzdb';
 
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
@@ -11,7 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const majorTimeZoneNames = new Set([
+const timeZoneNames = [
   'Etc/UTC',
   'America/Los_Angeles',
   'America/Denver',
@@ -40,11 +39,7 @@ const majorTimeZoneNames = new Set([
   'Australia/Perth',
   'Australia/Sydney',
   'Pacific/Auckland',
-]);
-
-const timeZoneNames = getTimeZones({ includeUtc: true })
-  .filter(({ name }) => majorTimeZoneNames.has(name))
-  .map(({ name }) => name);
+];
 
 function formatTimeZone(value: string, referenceTime: Date) {
   try {

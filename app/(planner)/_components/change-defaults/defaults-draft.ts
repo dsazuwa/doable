@@ -55,3 +55,23 @@ export function validateDefaultsDraft(
     },
   };
 }
+
+export function arePlannerDefaultsEqual(
+  next: PlannerDefaults,
+  saved: PlannerDefaults,
+): boolean {
+  return (
+    next.timezone === saved.timezone &&
+    next.targetMinutes === saved.targetMinutes &&
+    next.categories.length === saved.categories.length &&
+    next.categories.every(({ id, name, color, icon }, index) => {
+      const category = saved.categories[index];
+      return (
+        id === category.id &&
+        name === category.name &&
+        color === category.color &&
+        icon === category.icon
+      );
+    })
+  );
+}

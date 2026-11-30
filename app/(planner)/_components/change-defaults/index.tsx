@@ -23,6 +23,7 @@ import type { PlannerCategory, TaskCategory } from '@/lib/types';
 import { ArchivedCategories } from './archived-categories';
 import { CategoryField } from './category-field';
 import {
+  arePlannerDefaultsEqual,
   MAX_CATEGORIES,
   toDefaultsDraft,
   validateDefaultsDraft,
@@ -136,21 +137,7 @@ export default function ChangeDefaultsDialog() {
     }
 
     const nextDefaults = validation.data;
-    if (
-      defaults &&
-      nextDefaults.timezone === defaults.timezone &&
-      nextDefaults.targetMinutes === defaults.targetMinutes &&
-      nextDefaults.categories.length === defaults.categories.length &&
-      nextDefaults.categories.every(({ id, name, color, icon }, index) => {
-        const saved = defaults.categories[index];
-        return (
-          id === saved.id &&
-          name === saved.name &&
-          color === saved.color &&
-          icon === saved.icon
-        );
-      })
-    ) {
+    if (defaults && arePlannerDefaultsEqual(nextDefaults, defaults)) {
       setDialogOpen(false);
       return;
     }
