@@ -16,7 +16,7 @@ export async function getPlannerDefaults(
   supabase: ReturnType<typeof createClient>,
 ) {
   const { data, error } = await supabase
-    .schema('daily_focus')
+    .schema('doable')
     .rpc('get_planner_defaults')
     .maybeSingle<SavedPlannerDefaults>();
 
@@ -29,7 +29,7 @@ export function changePlannerDefaults(
   supabase: ReturnType<typeof createClient>,
   defaults: PlannerDefaults,
 ) {
-  return supabase.schema('daily_focus').rpc('change_planner_defaults', {
+  return supabase.schema('doable').rpc('change_planner_defaults', {
     p_timezone: defaults.timezone,
     p_target_minutes: defaults.targetMinutes,
     p_categories: defaults.categories,
@@ -41,7 +41,7 @@ export async function getDailySchedule(
   date: string,
 ) {
   const { data, error } = await supabase
-    .schema('daily_focus')
+    .schema('doable')
     .rpc('get_daily_schedule', { p_date: date })
     .maybeSingle<DailyScheduleRow>();
 
@@ -65,7 +65,7 @@ export async function getPlanSummaryByMonth(
   month: string,
 ) {
   const { data, error } = await supabase
-    .schema('daily_focus')
+    .schema('doable')
     .rpc('get_plan_summary_by_month', { p_month: `${month}-01` })
     .single<PlanSummaryByMonth>();
 

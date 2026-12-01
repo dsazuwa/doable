@@ -15,5 +15,5 @@ export default async function LoginPage() {
     redirect('/');
   }
 
-  return <LoginForm displayName={process.env.DAILY_FOCUS_LOGIN_NAME?.trim()} />;
+  return <LoginForm displayName={process.env.DOABLE_LOGIN_NAME?.trim()} />;
 }

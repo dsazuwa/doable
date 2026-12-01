@@ -13,7 +13,7 @@ export async function loginWithPassword(
   formData: FormData,
 ): Promise<LoginResult> {
   const password = formData.get('password');
-  const email = process.env.DAILY_FOCUS_LOGIN_EMAIL;
+  const email = process.env.DOABLE_LOGIN_EMAIL;
 
   if (!email) return { error: 'Login is not configured yet.' };
 

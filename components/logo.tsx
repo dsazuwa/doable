@@ -17,9 +17,7 @@ export default function Logo({ stacked = false }: LogoProps) {
         aria-hidden='true'
       />
 
-      <span>
-        daily<span className='font-normal'>focus</span>.
-      </span>
+      <span>doable</span>
     </span>
   );
 }

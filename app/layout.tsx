@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Daily Focus',
+  title: 'Doable',
   description:
     'Plan your day and track your deep work sessions. A Pomodoro planner built for the developer you are becoming.',
 };

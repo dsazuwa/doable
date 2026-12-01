@@ -56,7 +56,7 @@ export async function addScheduledTask(input: AddTaskInput) {
   if (!session) return 'Unable to verify your session.';
 
   const { error } = await session.supabase
-    .schema('daily_focus')
+    .schema('doable')
     .rpc('add_scheduled_task', {
       p_date: input.date,
       p_category_id: input.categoryId,
@@ -84,7 +84,7 @@ export async function editScheduledTask(id: string, input: EditTaskInput) {
   if (!session) return 'Unable to verify your session.';
 
   const { data, error } = await session.supabase
-    .schema('daily_focus')
+    .schema('doable')
     .from('scheduled_tasks')
     .update({
       category_id: input.categoryId,
@@ -113,7 +113,7 @@ export async function setScheduledTaskCompleted(
   if (!session) return 'Unable to verify your session.';
 
   const { data, error } = await session.supabase
-    .schema('daily_focus')
+    .schema('doable')
     .from('scheduled_tasks')
     .update({ status: completed ? 'completed' : 'planned' })
     .eq('id', id)
@@ -133,7 +133,7 @@ export async function deleteScheduledTask(id: string) {
   if (!session) return 'Unable to verify your session.';
 
   const { error } = await session.supabase
-    .schema('daily_focus')
+    .schema('doable')
     .from('scheduled_tasks')
     .delete()
     .eq('id', id)
