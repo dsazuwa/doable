@@ -76,6 +76,16 @@ export function TaskDialog({
     label: name,
   }));
 
+  if (
+    task &&
+    !categoryOptions.some(({ value }) => value === task.category.id)
+  ) {
+    categoryOptions.push({
+      value: task.category.id,
+      label: task.category.name,
+    });
+  }
+
   const initialDuration = String(task?.durationMinutes ?? 60);
   const durationOptions =
     task && !durations.some(({ value }) => value === initialDuration)
@@ -125,7 +135,7 @@ export function TaskDialog({
     }
 
     if (
-      !categories.some(({ id }) => id === categoryId) ||
+      !categoryOptions.some(({ value }) => value === categoryId) ||
       !startTime ||
       !durationOptions.some(({ value }) => value === duration)
     ) {

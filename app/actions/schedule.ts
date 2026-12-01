@@ -38,6 +38,8 @@ function getScheduleError(code: string, fallback: string) {
 
   if (code === 'P2202') return 'Choose a day on or after you joined.';
 
+  if (code === 'P2203') return 'Choose an active category.';
+
   if (code === '22007') {
     return 'That start time does not exist on this day. Choose a different time.';
   }
@@ -83,7 +85,7 @@ export async function editScheduledTask(id: string, input: EditTaskInput) {
 
   const { data, error } = await session.supabase
     .schema('daily_focus')
-    .from('schedule_blocks')
+    .from('scheduled_tasks')
     .update({
       category_id: input.categoryId,
       title: input.title,
@@ -112,7 +114,7 @@ export async function setScheduledTaskCompleted(
 
   const { data, error } = await session.supabase
     .schema('daily_focus')
-    .from('schedule_blocks')
+    .from('scheduled_tasks')
     .update({ status: completed ? 'completed' : 'planned' })
     .eq('id', id)
     .eq('owner_id', session.userId)
@@ -132,7 +134,7 @@ export async function deleteScheduledTask(id: string) {
 
   const { error } = await session.supabase
     .schema('daily_focus')
-    .from('schedule_blocks')
+    .from('scheduled_tasks')
     .delete()
     .eq('id', id)
     .eq('owner_id', session.userId);

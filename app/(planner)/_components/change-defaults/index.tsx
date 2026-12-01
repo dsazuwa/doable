@@ -46,12 +46,11 @@ export default function ChangeDefaultsDialog() {
   } = usePlannerDefaultsDialog();
   const browserTimezone = useBrowserTimezone();
 
-  const settings = 'data' in defaultsResult ? defaultsResult : undefined;
-  const defaults = settings?.data;
+  const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
 
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<DefaultsFormState>(() => ({
-    draft: toDefaultsDraft(defaults, settings?.categories),
+    draft: toDefaultsDraft(defaults),
     error: '',
     timezoneReferenceTime: dialogOpenedAt ?? new Date(),
   }));
@@ -59,7 +58,7 @@ export default function ChangeDefaultsDialog() {
   // Start a fresh draft for each opening, including openings from Daily View.
   if (dialogOpenedAt && dialogOpenedAt !== form.timezoneReferenceTime) {
     setForm({
-      draft: toDefaultsDraft(defaults, settings?.categories),
+      draft: toDefaultsDraft(defaults),
       error: '',
       timezoneReferenceTime: dialogOpenedAt,
     });
@@ -113,7 +112,7 @@ export default function ChangeDefaultsDialog() {
   }
 
   function removeCategory(category: PlannerCategory) {
-    const wasArchived = settings?.categories.some(
+    const wasArchived = defaults?.categories.some(
       ({ id, archived }) => id === category.id && archived,
     );
 
@@ -148,7 +147,13 @@ export default function ChangeDefaultsDialog() {
     }
 
     const nextDefaults = validation.data;
-    if (defaults && arePlannerDefaultsEqual(nextDefaults, defaults)) {
+    if (
+      defaults &&
+      arePlannerDefaultsEqual(nextDefaults, {
+        ...defaults,
+        categories: defaults.categories.filter(({ archived }) => !archived),
+      })
+    ) {
       setDialogOpen(false);
 
       return;
@@ -179,7 +184,7 @@ export default function ChangeDefaultsDialog() {
       open={dialogOpen}
       onOpenChange={changeOpen}
       title={defaults ? 'Planner settings' : 'Set up your planner'}
-      description='Choose the categories and daily target for new plans. Previously saved plans keep their categories and progress.'
+      description='Manage your categories and set a daily target for new plans.'
 
       trigger={
         <TooltipButton
@@ -311,7 +316,7 @@ export default function ChangeDefaultsDialog() {
           </Button>
         </FieldSet>
 
-        {settings && archivedCategories.length > 0 && (
+        {archivedCategories.length > 0 && (
           <>
             <Separator />
 

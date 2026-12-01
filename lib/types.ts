@@ -28,12 +28,15 @@ export type PlannerDefaults = {
   categories: TaskCategory[];
 };
 
+export type SavedPlannerDefaults = Omit<PlannerDefaults, 'categories'> & {
+  categories: PlannerCategory[];
+};
+
 export type DailyPlanSnapshot = {
   id: string;
   date: string;
   timezone: string;
   targetMinutes: number;
-  categories: TaskCategory[];
 };
 
 export type CalendarDaySummary = {

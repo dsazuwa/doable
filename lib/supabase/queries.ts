@@ -1,8 +1,8 @@
 import type { createClient } from '@/lib/supabase/server';
 import type {
   DailyPlanSnapshot,
-  PlannerCategory,
   PlannerDefaults,
+  SavedPlannerDefaults,
   PlanSummaryByMonth,
   Task,
   TaskCategory,
@@ -57,27 +57,19 @@ export async function getPlannerDefaults(
 
   if (error) return { error };
 
-  const categories: PlannerCategory[] =
-    data?.categories.map(({ has_tasks, ...category }) => ({
-      ...category,
-      hasTasks: has_tasks,
-    })) ?? [];
-
-  const defaults: PlannerDefaults | undefined =
+  const defaults: SavedPlannerDefaults | undefined =
     data && data.timezone !== null && data.target_minutes !== null
       ? {
           timezone: data.timezone,
           targetMinutes: data.target_minutes,
-          categories: categories
-            .filter((category) => !category.archived)
-            .map(({ id, name, color, icon }) => ({ id, name, color, icon })),
+          categories: data.categories.map(({ has_tasks, ...category }) => ({
+            ...category,
+            hasTasks: has_tasks,
+          })),
         }
       : undefined;
 
-  return {
-    data: defaults,
-    categories,
-  };
+  return { data: defaults, error: undefined };
 }
 
 export function changePlannerDefaults(
@@ -112,7 +104,6 @@ export async function getDailySchedule(
     id: data.plan.id,
     date: data.plan.date,
     timezone: data.plan.timezone,
-    categories: data.plan.categories,
     targetMinutes: data.plan.target_minutes,
   };
 

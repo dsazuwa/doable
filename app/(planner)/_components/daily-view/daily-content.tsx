@@ -65,12 +65,14 @@ export default function DailyContent({
           </p>
         </div>
 
-        <TaskDialog
-          key={plan.date}
-          categories={categories}
-          timezone={timezone}
-          date={plan.date}
-        />
+        {categories.length > 0 && (
+          <TaskDialog
+            key={plan.date}
+            categories={categories}
+            timezone={timezone}
+            date={plan.date}
+          />
+        )}
       </div>
 
       {taskRows.length === 0 ? (

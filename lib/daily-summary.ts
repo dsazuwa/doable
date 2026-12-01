@@ -33,14 +33,15 @@ export function getDailySummary(
     completedMinutes += completed;
 
     const row = rowsById.get(task.category.id);
-    if (row) {
-      row.plannedMinutes += planned;
-      row.completedMinutes += completed;
-    }
+    rowsById.set(task.category.id, {
+      category: task.category,
+      plannedMinutes: (row?.plannedMinutes ?? 0) + planned,
+      completedMinutes: (row?.completedMinutes ?? 0) + completed,
+    });
   }
 
   return {
-    rows,
+    rows: [...rowsById.values()],
     plannedMinutes,
     completedMinutes,
     targetMinutes: plan.targetMinutes,

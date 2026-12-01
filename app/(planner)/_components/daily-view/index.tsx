@@ -36,6 +36,8 @@ export default function DailyView({
   const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
   const savedPlan = schedule?.plan;
   const settings = savedPlan ?? defaults;
+  const categories =
+    defaults?.categories.filter(({ archived }) => !archived) ?? [];
   const loadError =
     scheduleError ?? (savedPlan ? undefined : defaultsResult.error);
 
@@ -78,11 +80,11 @@ export default function DailyView({
       ) : (
         settings && (
           <>
-            <DayStats summary={getDailySummary(plan, settings.categories)} />
+            <DayStats summary={getDailySummary(plan, categories)} />
 
             <DailyContent
               plan={plan}
-              categories={settings.categories}
+              categories={categories}
               timezone={settings.timezone}
             />
           </>

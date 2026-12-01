@@ -1,4 +1,8 @@
-import type { PlannerCategory, PlannerDefaults } from '@/lib/types';
+import type {
+  PlannerCategory,
+  PlannerDefaults,
+  SavedPlannerDefaults,
+} from '@/lib/types';
 
 export const MAX_CATEGORIES = 8;
 
@@ -9,10 +13,9 @@ export type DefaultsDraft = {
   targetHours: string;
 };
 
-export function toDefaultsDraft(
-  defaults?: PlannerDefaults,
-  categories: PlannerCategory[] = [],
-): DefaultsDraft {
+export function toDefaultsDraft(defaults?: SavedPlannerDefaults): DefaultsDraft {
+  const categories = defaults?.categories ?? [];
+
   return {
     categories: categories.filter((category) => !category.archived),
     archivedCategories: categories.filter((category) => category.archived),
