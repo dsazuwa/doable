@@ -45,7 +45,7 @@ export default function PlannerViews({
   }
 
   return (
-    <div className='gap-planner flex w-full flex-1 flex-col'>
+    <div className='gap-planner flex w-full flex-1 flex-col pb-planner'>
       {selectedMonth ? (
         <CalendarView
           month={selectedMonth}

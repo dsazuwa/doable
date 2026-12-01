@@ -28,7 +28,7 @@ export default function DateToolbar({
   return (
     <div className='flex w-full flex-wrap items-center gap-2 max-sm:justify-between sm:w-auto'>
       <div
-        className='flex flex-1 items-center gap-2 max-sm:flex-1'
+        className='flex min-w-0 flex-1 items-center gap-2'
         role='group'
         aria-label={`${period === 'day' ? 'Date' : 'Month'} navigation`}
       >
@@ -44,7 +44,7 @@ export default function DateToolbar({
           <ChevronLeft aria-hidden='true' />
         </Button>
 
-        <h1 className='flex min-w-0 justify-center max-sm:flex-1 sm:min-w-54'>
+        <h1 className='flex min-h-14 min-w-0 items-center justify-center max-sm:flex-1 sm:w-90'>
           {children}
         </h1>
 

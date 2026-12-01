@@ -62,13 +62,13 @@ export default function TaskCard({
         isCompleted && 'opacity-60',
       )}
     >
-      <CardContent className='flex items-center gap-3 sm:gap-4'>
+      <CardContent className='flex flex-row items-center gap-3 sm:gap-4'>
         <Checkbox
           aria-label={`Completed: ${task.title}`}
           disabled={saving}
           checked={isCompleted}
           onCheckedChange={changeCompletion}
-          className='enabled:hover:border-primary enabled:hover:ring-primary/25 mt-1 size-3.5 rounded-full enabled:cursor-pointer enabled:hover:ring-2 sm:mt-0 md:size-4.5'
+          className='not-data-disabled:hover:border-primary not-data-disabled:hover:ring-primary/25 mt-1 size-3.5 cursor-pointer rounded-full not-data-disabled:hover:ring-2 data-disabled:cursor-default sm:mt-0 md:size-4.5'
         />
 
         <div className='min-w-0 flex-1 space-y-1.5'>
@@ -104,9 +104,6 @@ export default function TaskCard({
             <span>{task.startTime}</span>
             <ArrowRight className='size-3 shrink-0' aria-hidden='true' />
             <span>{task.endTime}</span>
-            {timezone && (
-              <span className='text-xxs font-medium uppercase'>{timezone}</span>
-            )}
           </div>
         </div>
 
