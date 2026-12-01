@@ -12,6 +12,19 @@ type DailyScheduleRow = {
   tasks: Task[];
 };
 
+type TaskInput = {
+  title: string;
+  categoryId: string;
+  startTime: string;
+  durationMinutes: number;
+  notes: string;
+};
+
+export type AddTaskInput = TaskInput & { date: string };
+export type EditTaskInput = Omit<TaskInput, 'startTime'> & {
+  startTime?: string;
+};
+
 export async function getPlannerDefaults(
   supabase: ReturnType<typeof createClient>,
 ) {
@@ -72,4 +85,55 @@ export async function getPlanSummaryByMonth(
   if (error) return { data: undefined, error };
 
   return { data, error: undefined };
+}
+
+export function addScheduledTask(
+  supabase: ReturnType<typeof createClient>,
+  input: AddTaskInput,
+) {
+  return supabase.schema('doable').rpc('add_scheduled_task', {
+    p_date: input.date,
+    p_category_id: input.categoryId,
+    p_title: input.title,
+    p_notes: input.notes,
+    p_start_time: input.startTime,
+    p_duration_minutes: input.durationMinutes,
+  });
+}
+
+export function editScheduledTask(
+  supabase: ReturnType<typeof createClient>,
+  id: string,
+  input: EditTaskInput,
+) {
+  return supabase.schema('doable').rpc('edit_scheduled_task', {
+    p_id: id,
+    p_category_id: input.categoryId,
+    p_title: input.title,
+    p_notes: input.notes,
+    // SQL NULL tells the RPC to keep the saved start time.
+    // eslint-disable-next-line unicorn-x/no-null
+    p_start_time: input.startTime ?? null,
+    p_duration_minutes: input.durationMinutes,
+  });
+}
+
+export function setScheduledTaskCompleted(
+  supabase: ReturnType<typeof createClient>,
+  id: string,
+  completed: boolean,
+) {
+  return supabase.schema('doable').rpc('set_scheduled_task_completed', {
+    p_id: id,
+    p_completed: completed,
+  });
+}
+
+export function deleteScheduledTask(
+  supabase: ReturnType<typeof createClient>,
+  id: string,
+) {
+  return supabase.schema('doable').rpc('delete_scheduled_task', {
+    p_id: id,
+  });
 }

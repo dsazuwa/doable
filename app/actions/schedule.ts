@@ -4,18 +4,15 @@ import { refresh } from 'next/cache';
 import { cookies } from 'next/headers';
 
 import { isDateKey } from '@/lib/dates';
+import {
+  addScheduledTask as addScheduledTaskQuery,
+  deleteScheduledTask as deleteScheduledTaskQuery,
+  editScheduledTask as editScheduledTaskQuery,
+  setScheduledTaskCompleted as setScheduledTaskCompletedQuery,
+  type AddTaskInput,
+  type EditTaskInput,
+} from '@/lib/supabase/queries';
 import { createClient } from '@/lib/supabase/server';
-
-type TaskInput = {
-  title: string;
-  categoryId: string;
-  startTime: string;
-  durationMinutes: number;
-  notes: string;
-};
-
-type AddTaskInput = TaskInput & { date: string };
-type EditTaskInput = Omit<TaskInput, 'startTime'> & { startTime?: string };
 
 function isStartTime(value: string) {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -26,7 +23,7 @@ async function getScheduleSession() {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return;
 
-  return { supabase, userId: data.user.id };
+  return supabase;
 }
 
 function getScheduleError(code: string, fallback: string) {
@@ -52,19 +49,10 @@ export async function addScheduledTask(input: AddTaskInput) {
     return 'Choose a valid date and start time.';
   }
 
-  const session = await getScheduleSession();
-  if (!session) return 'Unable to verify your session.';
+  const supabase = await getScheduleSession();
+  if (!supabase) return 'Unable to verify your session.';
 
-  const { error } = await session.supabase
-    .schema('doable')
-    .rpc('add_scheduled_task', {
-      p_date: input.date,
-      p_category_id: input.categoryId,
-      p_title: input.title,
-      p_notes: input.notes,
-      p_start_time: input.startTime,
-      p_duration_minutes: input.durationMinutes,
-    });
+  const { error } = await addScheduledTaskQuery(supabase, input);
 
   if (error?.code === 'P0002') {
     return 'Set up your planner before adding tasks.';
@@ -80,23 +68,10 @@ export async function editScheduledTask(id: string, input: EditTaskInput) {
     return 'Choose a valid start time.';
   }
 
-  const session = await getScheduleSession();
-  if (!session) return 'Unable to verify your session.';
+  const supabase = await getScheduleSession();
+  if (!supabase) return 'Unable to verify your session.';
 
-  const { data, error } = await session.supabase
-    .schema('doable')
-    .from('scheduled_tasks')
-    .update({
-      category_id: input.categoryId,
-      title: input.title,
-      notes: input.notes,
-      ...(input.startTime === undefined ? {} : { start_time: input.startTime }),
-      duration_minutes: input.durationMinutes,
-    })
-    .eq('id', id)
-    .eq('owner_id', session.userId)
-    .select('id')
-    .maybeSingle();
+  const { data, error } = await editScheduledTaskQuery(supabase, id, input);
 
   if (error) return getScheduleError(error.code, 'Unable to save this task.');
 
@@ -109,17 +84,14 @@ export async function setScheduledTaskCompleted(
   id: string,
   completed: boolean,
 ) {
-  const session = await getScheduleSession();
-  if (!session) return 'Unable to verify your session.';
+  const supabase = await getScheduleSession();
+  if (!supabase) return 'Unable to verify your session.';
 
-  const { data, error } = await session.supabase
-    .schema('doable')
-    .from('scheduled_tasks')
-    .update({ status: completed ? 'completed' : 'planned' })
-    .eq('id', id)
-    .eq('owner_id', session.userId)
-    .select('id')
-    .maybeSingle();
+  const { data, error } = await setScheduledTaskCompletedQuery(
+    supabase,
+    id,
+    completed,
+  );
 
   if (error) return 'Unable to update task completion.';
 
@@ -129,15 +101,10 @@ export async function setScheduledTaskCompleted(
 }
 
 export async function deleteScheduledTask(id: string) {
-  const session = await getScheduleSession();
-  if (!session) return 'Unable to verify your session.';
+  const supabase = await getScheduleSession();
+  if (!supabase) return 'Unable to verify your session.';
 
-  const { error } = await session.supabase
-    .schema('doable')
-    .from('scheduled_tasks')
-    .delete()
-    .eq('id', id)
-    .eq('owner_id', session.userId);
+  const { error } = await deleteScheduledTaskQuery(supabase, id);
 
   if (error) return 'Unable to delete this task.';
 
