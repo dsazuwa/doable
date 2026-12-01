@@ -2,49 +2,14 @@ import type { createClient } from '@/lib/supabase/server';
 import type {
   DailyPlanSnapshot,
   PlannerDefaults,
-  SavedPlannerDefaults,
   PlanSummaryByMonth,
+  SavedPlannerDefaults,
   Task,
-  TaskCategory,
 } from '@/lib/types';
 
-type CalendarDaySummaryRow = {
-  date: string;
-  target_minutes: number;
-  planned_minutes: number;
-  completed_minutes: number;
-};
-
-type PlanSummaryByMonthRow = {
-  days_planned: number;
-  targets_met: number;
-  completed_tasks: number;
-  days: CalendarDaySummaryRow[];
-};
-
-type ScheduledTaskRow = {
-  id: string;
-  title: string;
-  notes: string;
-  category: Task['category'];
-  start_time: string;
-  end_time: string;
-  start_offset_minutes: number;
-  duration_minutes: number;
-  status: Task['status'];
-};
-
 type DailyScheduleRow = {
-  plan:
-    | (Omit<DailyPlanSnapshot, 'targetMinutes'> & { target_minutes: number })
-    | null;
-  tasks: ScheduledTaskRow[];
-};
-
-type PlannerDefaultsRow = {
-  timezone: string | null;
-  target_minutes: number | null;
-  categories: (TaskCategory & { archived: boolean; has_tasks: boolean })[];
+  plan: DailyPlanSnapshot;
+  tasks: Task[];
 };
 
 export async function getPlannerDefaults(
@@ -53,23 +18,11 @@ export async function getPlannerDefaults(
   const { data, error } = await supabase
     .schema('daily_focus')
     .rpc('get_planner_defaults')
-    .maybeSingle<PlannerDefaultsRow>();
+    .maybeSingle<SavedPlannerDefaults>();
 
   if (error) return { error };
 
-  const defaults: SavedPlannerDefaults | undefined =
-    data && data.timezone !== null && data.target_minutes !== null
-      ? {
-          timezone: data.timezone,
-          targetMinutes: data.target_minutes,
-          categories: data.categories.map(({ has_tasks, ...category }) => ({
-            ...category,
-            hasTasks: has_tasks,
-          })),
-        }
-      : undefined;
-
-  return { data: defaults, error: undefined };
+  return { data: data ?? undefined, error: undefined };
 }
 
 export function changePlannerDefaults(
@@ -93,33 +46,16 @@ export async function getDailySchedule(
     .maybeSingle<DailyScheduleRow>();
 
   const loadError = "Unable to load this day's schedule.";
-  if (error) return { error: loadError };
+  if (error) return { data: undefined, error: loadError };
 
   // The RPC returns zero rows when the selected day has no saved plan.
-  if (!data) return { data: { plan: undefined, tasks: [] } };
+  if (!data) return { data: { plan: undefined, tasks: [] }, error: undefined };
 
-  if (!data.plan || !Array.isArray(data.tasks)) return { error: loadError };
+  if (!data.plan || !Array.isArray(data.tasks)) {
+    return { data: undefined, error: loadError };
+  }
 
-  const plan = {
-    id: data.plan.id,
-    date: data.plan.date,
-    timezone: data.plan.timezone,
-    targetMinutes: data.plan.target_minutes,
-  };
-
-  const tasks: Task[] = data.tasks.map((row) => ({
-    id: row.id,
-    title: row.title,
-    startTime: row.start_time,
-    endTime: row.end_time,
-    startOffsetMinutes: row.start_offset_minutes,
-    durationMinutes: row.duration_minutes,
-    status: row.status,
-    category: row.category,
-    notes: row.notes,
-  }));
-
-  return { data: { plan, tasks } };
+  return { data, error: undefined };
 }
 
 export type DailyScheduleResult = Awaited<ReturnType<typeof getDailySchedule>>;
@@ -131,21 +67,9 @@ export async function getPlanSummaryByMonth(
   const { data, error } = await supabase
     .schema('daily_focus')
     .rpc('get_plan_summary_by_month', { p_month: `${month}-01` })
-    .single<PlanSummaryByMonthRow>();
+    .single<PlanSummaryByMonth>();
 
   if (error) return { data: undefined, error };
 
-  const summary: PlanSummaryByMonth = {
-    daysPlanned: data.days_planned,
-    targetsMet: data.targets_met,
-    completedTasks: data.completed_tasks,
-    daySummaries: data.days.map((day) => ({
-      date: day.date,
-      targetMinutes: day.target_minutes,
-      plannedMinutes: day.planned_minutes,
-      completedMinutes: day.completed_minutes,
-    })),
-  };
-
-  return { data: summary, error: undefined };
+  return { data, error: undefined };
 }
