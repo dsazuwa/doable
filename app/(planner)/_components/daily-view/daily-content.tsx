@@ -1,3 +1,4 @@
+import CalendarDays from 'lucide-react/icons/calendar-days';
 import Coffee from 'lucide-react/icons/coffee';
 import type { ReactNode } from 'react';
 
@@ -44,6 +45,8 @@ export default function DailyContent({
     );
   }
 
+  const isEmpty = taskRows.length === 0;
+
   return (
     <div className='space-y-3'>
       <div className='flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
@@ -59,13 +62,9 @@ export default function DailyContent({
               {plan.tasks.length}
             </Badge>
           </div>
-
-          <p className='text-section-description'>
-            Breaks don&apos;t count toward your goal
-          </p>
         </div>
 
-        {categories.length > 0 && (
+        {!isEmpty && categories.length > 0 && (
           <TaskDialog
             key={plan.date}
             categories={categories}
@@ -75,12 +74,55 @@ export default function DailyContent({
         )}
       </div>
 
-      {taskRows.length === 0 ? (
-        <p className='text-muted-foreground py-8 text-center text-sm'>
-          No tasks scheduled for this day.
-        </p>
+      {isEmpty ? (
+        <EmptySchedule
+          date={plan.date}
+          categories={categories}
+          timezone={timezone}
+        />
       ) : (
         taskRows
+      )}
+    </div>
+  );
+}
+
+type EmptyScheduleProps = {
+  date: string;
+  categories: TaskCategory[];
+  timezone: string;
+};
+
+function EmptySchedule({ date, categories, timezone }: EmptyScheduleProps) {
+  const canAddTask = categories.length > 0;
+
+  return (
+    <div className='flex flex-col items-center gap-3 px-4 py-6 text-center text-sm'>
+      <CalendarDays
+        className='text-muted-foreground size-6'
+        aria-hidden='true'
+      />
+
+      <div className='space-y-1'>
+        <h3 className='text-lg font-medium sm:text-xl'>
+          No tasks scheduled for this day
+        </h3>
+
+        <p className='text-muted-foreground text-sm'>
+          {canAddTask
+            ? 'Plan a task or enjoy the free time.'
+            : 'Add a category in Planner settings to start scheduling.'}
+        </p>
+      </div>
+
+      {canAddTask && (
+        <TaskDialog
+          key={date}
+          categories={categories}
+          timezone={timezone}
+          date={date}
+          addButtonVariant='default'
+        />
       )}
     </div>
   );

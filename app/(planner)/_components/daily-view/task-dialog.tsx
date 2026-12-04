@@ -43,6 +43,7 @@ type TaskDialogProps = {
   timezone: string;
   date: string;
   task?: Task;
+  addButtonVariant?: 'default' | 'outline';
 };
 
 export function TaskDialog({
@@ -50,6 +51,7 @@ export function TaskDialog({
   timezone,
   date,
   task,
+  addButtonVariant = 'outline',
 }: TaskDialogProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
@@ -220,7 +222,7 @@ export function TaskDialog({
             <Pencil className='size-3.5 md:size-4.5' aria-hidden='true' />
           </Button>
         ) : (
-          <Button type='button' variant='outline'>
+          <Button type='button' variant={addButtonVariant}>
             <Plus aria-hidden='true' />
             Add task
           </Button>
