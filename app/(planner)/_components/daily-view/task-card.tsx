@@ -31,7 +31,9 @@ export default function TaskCard({
   const [error, setError] = useState('');
   const { category } = task;
   const isCompleted = task.status === 'completed';
-  const duration = formatDuration(task.durationMinutes);
+  const duration = formatDuration(task.durationMinutes, {
+    hoursAndMinutes: true,
+  });
 
   async function changeCompletion(completed: boolean) {
     if (saving) return;

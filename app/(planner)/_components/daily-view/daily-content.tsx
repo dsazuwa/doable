@@ -93,7 +93,9 @@ function BreakRow({ durationMinutes }: { durationMinutes: number }) {
 
       <Coffee className='size-3 shrink-0' aria-hidden='true' />
 
-      <span className='shrink-0'>{formatDuration(durationMinutes)} break</span>
+      <span className='shrink-0'>
+        {formatDuration(durationMinutes, { hoursAndMinutes: true })} break
+      </span>
 
       <span className='bg-border h-px flex-1' aria-hidden='true' />
     </div>
