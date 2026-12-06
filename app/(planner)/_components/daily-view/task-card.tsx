@@ -58,11 +58,7 @@ export default function TaskCard({
       style={
         { '--task-color': `var(--task-${category.color})` } as CSSProperties
       }
-      className={cn(
-        'relative transition-opacity',
-        'before:absolute before:inset-y-5 before:left-0 before:w-1 before:rounded-r before:bg-(--task-color) before:content-[""]',
-        isCompleted && 'opacity-60',
-      )}
+      className='relative before:absolute before:inset-y-5 before:left-0 before:w-1 before:rounded-r before:bg-(--task-color) before:content-[""]'
     >
       <CardContent className='flex flex-row items-center gap-3 sm:gap-4'>
         <Checkbox
@@ -78,11 +74,11 @@ export default function TaskCard({
             <Badge
               variant='secondary'
               className='text-xxs gap-1 uppercase'
-              style={{ color: `var(--task-${category.color})` }}
             >
               <CategoryIcon
                 name={category.icon}
                 className='size-3'
+                style={{ color: `var(--task-${category.color})` }}
                 aria-hidden='true'
               />
               {category.name}
