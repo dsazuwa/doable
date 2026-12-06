@@ -9,7 +9,7 @@ export default function DayStats({ summary }: { summary: DailySummaryData }) {
   );
 
   return (
-    <div className='py-planner space-y-3'>
+    <div className='space-y-3'>
       <CategoryBar
         label='Completed'
         total={completedMinutes}
@@ -46,10 +46,6 @@ export default function DayStats({ summary }: { summary: DailySummaryData }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {targetMinutes === undefined && (
-        <p className='text-muted-foreground text-xs'>No target set</p>
       )}
     </div>
   );

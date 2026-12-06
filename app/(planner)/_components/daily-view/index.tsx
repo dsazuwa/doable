@@ -1,9 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { getDailySummary } from '@/lib/daily-summary';
-import { addDays, MAX_DATE } from '@/lib/dates';
 import type { DailyScheduleResult } from '@/lib/supabase/queries';
-import DateToolbar from '../date-navigation/date-toolbar';
-import DayPicker from '../date-navigation/day-picker';
 import LoadError from '../load-error';
 import {
   usePlannerDefaults,
@@ -11,8 +8,8 @@ import {
 } from '../planner-defaults-provider';
 
 import DailyContent from './daily-content';
+import DayPicker from './day-picker';
 import DayStats from './day-stats';
-import WeekBar from './week-bar';
 
 type DailyViewProps = {
   selectedDate: string;
@@ -51,27 +48,10 @@ export default function DailyView({
 
   return (
     <>
-      <DateToolbar
-        period='day'
-        previousDisabled={selectedDate <= minDate}
-        onPrevious={() => onSelectDate(addDays(selectedDate, -1))}
-        nextDisabled={selectedDate === MAX_DATE}
-        onNext={() => onSelectDate(addDays(selectedDate, 1))}
-        onReset={() => onSelectDate(today)}
-        resetDisabled={selectedDate === today}
-      >
-        <DayPicker
-          selectedDate={selectedDate}
-          today={today}
-          onSelect={onSelectDate}
-          minDate={minDate}
-        />
-      </DateToolbar>
-
-      <WeekBar
+      <DayPicker
         selectedDate={selectedDate}
         today={today}
-        onSelectDate={onSelectDate}
+        onSelect={onSelectDate}
         minDate={minDate}
       />
 
@@ -104,7 +84,7 @@ function PlannerSetup() {
       </h1>
 
       <div className='flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
-        <p className='text-section-description'>
+        <p className='text-muted-foreground text-sm leading-relaxed'>
           Choose your categories and how much time you want to plan each day.
         </p>
 

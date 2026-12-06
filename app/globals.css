@@ -200,18 +200,17 @@
   @apply text-xs leading-relaxed sm:text-sm md:text-base;
 }
 
-@utility text-section-title {
-  @apply font-heading text-lg leading-relaxed;
-}
-
-@utility text-section-description {
-  @apply text-muted-foreground text-sm leading-relaxed;
-}
-
-@utility text-stat {
-  @apply text-lg leading-none font-bold md:text-xl;
-}
-
 @utility text-xxs {
   @apply text-[10px];
+}
+
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem; /* 16px (MUI xs default) */
+  max-width: 1200px;   /* MUI lg default */
+
+  @media (width >= 600px) {
+    padding-inline: 1.5rem; /* 24px (MUI sm+ default) */
+  }
 }

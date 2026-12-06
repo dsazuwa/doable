@@ -12,7 +12,7 @@ type CalendarDayProps = {
   canPlanDay: boolean;
   outsideMonth: boolean;
   isToday: boolean;
-  isLastOpened: boolean;
+  isSelected: boolean;
   className?: string;
   onSelect: (date: string) => void;
   disabled?: boolean;
@@ -24,7 +24,7 @@ export default function CalendarDay({
   canPlanDay,
   outsideMonth,
   isToday,
-  isLastOpened,
+  isSelected,
   className,
   onSelect,
   disabled = false,
@@ -40,7 +40,7 @@ export default function CalendarDay({
   const dayAction = showDayHint && canPlanDay ? 'Plan' : 'Open';
   const label = [
     `${dayAction} ${formatDate(date)}`,
-    ...(isLastOpened ? ['last opened day'] : []),
+    ...(isSelected ? ['selected'] : []),
     ...(summary
       ? [
           `${formatDuration(summary.completedMinutes)} completed out of ${formatDuration(summary.targetMinutes)}`,
@@ -62,7 +62,7 @@ export default function CalendarDay({
         className,
         disabled && 'pointer-events-none opacity-50',
         outsideMonth && 'bg-muted text-muted-foreground',
-        isLastOpened && 'bg-primary/5 ring-primary ring-2 ring-inset',
+        isSelected && 'bg-primary/5 ring-primary ring-2 ring-inset',
       )}
     >
       <span className='flex w-full items-center justify-between gap-1'>

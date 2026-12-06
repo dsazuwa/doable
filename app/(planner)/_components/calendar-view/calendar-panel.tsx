@@ -8,7 +8,7 @@ type CalendarPanelProps = {
   today: string;
   month: string;
   daySummaries: CalendarDaySummary[];
-  lastOpenedDay: string | undefined;
+  selectedDate: string | undefined;
   minDate: string;
   onSelectDate: (date: string) => void;
 };
@@ -17,7 +17,7 @@ export default function CalendarPanel({
   today,
   month,
   daySummaries,
-  lastOpenedDay,
+  selectedDate,
   minDate,
   onSelectDate,
 }: CalendarPanelProps) {
@@ -57,9 +57,7 @@ export default function CalendarPanel({
             canPlanDay={canPlanDay}
             outsideMonth={!date.startsWith(month)}
             isToday={date === today}
-            isLastOpened={
-              date === lastOpenedDay && date.startsWith(`${month}-`)
-            }
+            isSelected={date === selectedDate && date.startsWith(`${month}-`)}
             disabled={date < minDate}
             className={cn(
               index % 7 !== 6 && 'border-r',
