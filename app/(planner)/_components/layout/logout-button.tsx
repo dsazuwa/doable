@@ -6,9 +6,14 @@ import { useActionState } from 'react';
 
 import { logout } from '@/app/actions/logout';
 import { TooltipButton } from '@/components/ui/tooltip-button';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 
-export default function LogoutButton() {
+export default function LogoutButton({
+  showLabel = false,
+}: {
+  showLabel?: boolean;
+}) {
   const [, action, pending] = useActionState(
     async () => {
       const result = await logout();
@@ -26,6 +31,32 @@ export default function LogoutButton() {
     { error: undefined },
   );
 
+  const icon = pending ? (
+    <LoaderCircle
+      className='animate-spin motion-reduce:animate-none'
+      aria-hidden='true'
+    />
+  ) : (
+    <LogOut aria-hidden='true' />
+  );
+
+  if (showLabel) {
+    return (
+      <form action={action}>
+        <Button
+          type='submit'
+          variant='ghost'
+          className='w-full justify-start'
+          disabled={pending}
+          aria-busy={pending}
+        >
+          {icon}
+          {pending ? 'Logging out…' : 'Log out'}
+        </Button>
+      </form>
+    );
+  }
+
   return (
     <form action={action}>
       <TooltipButton
@@ -37,14 +68,7 @@ export default function LogoutButton() {
         aria-busy={pending}
         tooltip='Log out'
       >
-        {pending ? (
-          <LoaderCircle
-            className='animate-spin motion-reduce:animate-none'
-            aria-hidden='true'
-          />
-        ) : (
-          <LogOut aria-hidden='true' />
-        )}
+        {icon}
       </TooltipButton>
     </form>
   );

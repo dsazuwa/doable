@@ -31,10 +31,7 @@ export default function PlannerNav({ currentMonth }: PlannerNavProps) {
   ];
 
   return (
-    <nav
-      aria-label='Planner views'
-      className='border-border col-span-2 row-start-2 grid grid-cols-2 border-t sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:flex sm:gap-1 sm:border-t-0'
-    >
+    <nav aria-label='Planner views' className='flex flex-row gap-1'>
       {views.map(({ label, icon: Icon, active, href }) => (
         <Link
           key={label}
@@ -50,11 +47,11 @@ export default function PlannerNav({ currentMonth }: PlannerNavProps) {
           className={buttonVariants({
             variant: active ? 'secondary' : 'ghost',
             className:
-              'max-sm:aria-[current=page]:border-b-primary aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary max-sm:h-11 max-sm:rounded-none max-sm:border-b-2',
+              'aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary',
           })}
         >
           <Icon aria-hidden='true' />
-          {label}
+          <span>{label}</span>
         </Link>
       ))}
     </nav>
