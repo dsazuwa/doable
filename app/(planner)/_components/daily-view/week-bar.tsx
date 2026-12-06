@@ -3,6 +3,7 @@ import ChevronRight from 'lucide-react/icons/chevron-right';
 
 import { getWeekDays } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { cn } from '@/lib/utils';
 
 type WeekBarProps = {
@@ -33,16 +34,17 @@ export default function WeekBar({
       aria-label='Days this week'
       className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 sm:gap-2 md:col-span-7'
     >
-      <Button
+      <TooltipButton
         type='button'
         variant='ghost'
-        size='icon-xs'
+        size='icon'
         aria-label='Previous day'
+        tooltip='Previous day'
         disabled={previousDisabled}
         onClick={onPrevious}
       >
         <ChevronLeft aria-hidden='true' />
-      </Button>
+      </TooltipButton>
 
       <div className='grid grid-cols-7 gap-1 sm:gap-2'>
         {days.map(({ dayName, dayNumber, dateKey, isSelected, isToday }) => (
@@ -59,6 +61,7 @@ export default function WeekBar({
             )}
           >
             <span className='text-xxs font-medium'>{dayName}</span>
+
             <strong className='text-xs leading-none font-bold md:text-sm'>
               {dayNumber}
             </strong>
@@ -76,16 +79,17 @@ export default function WeekBar({
         ))}
       </div>
 
-      <Button
+      <TooltipButton
         type='button'
         variant='ghost'
-        size='icon-xs'
+        size='icon'
         aria-label='Next day'
+        tooltip='Next day'
         disabled={nextDisabled}
         onClick={onNext}
       >
         <ChevronRight aria-hidden='true' />
-      </Button>
+      </TooltipButton>
     </nav>
   );
 }

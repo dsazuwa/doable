@@ -9,6 +9,7 @@ import {
   editScheduledTask,
 } from '@/app/actions/schedule';
 import { Button } from '@/components/ui/button';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -212,15 +213,16 @@ export function TaskDialog({
 
       trigger={
         task ? (
-          <Button
+          <TooltipButton
             type='button'
             variant='ghost'
             size='icon-sm'
             aria-label={`Edit ${task.title}`}
+            tooltip='Edit task'
             className='text-muted-foreground hover:text-foreground shrink-0'
           >
             <Pencil className='size-3.5 md:size-4.5' aria-hidden='true' />
-          </Button>
+          </TooltipButton>
         ) : (
           <Button type='button' variant={addButtonVariant}>
             <Plus aria-hidden='true' />

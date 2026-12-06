@@ -3,13 +3,14 @@ import CalendarDays from 'lucide-react/icons/calendar-days';
 import { useState } from 'react';
 import { TZDate } from 'react-day-picker';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { addDays, formatDate, MAX_DATE, parseDateKey } from '@/lib/dates';
 import WeekBar from './week-bar';
 
@@ -39,11 +40,17 @@ export default function DayPicker({
       <div className='flex w-full flex-wrap items-center gap-2 md:col-span-5'>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger
-            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-            aria-label={`Choose date, ${formatDate(selectedDate)}`}
-          >
-            <CalendarDays className='size-4.5' aria-hidden='true' />
-          </PopoverTrigger>
+            render={
+              <TooltipButton
+                variant='ghost'
+                size='icon'
+                tooltip='Choose date'
+                aria-label={`Choose date, ${formatDate(selectedDate)}`}
+              >
+                <CalendarDays className='size-4.5' aria-hidden='true' />
+              </TooltipButton>
+            }
+          />
 
           <PopoverContent
             sideOffset={8}

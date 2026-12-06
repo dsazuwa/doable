@@ -2,6 +2,7 @@ import ChevronLeft from 'lucide-react/icons/chevron-left';
 import ChevronRight from 'lucide-react/icons/chevron-right';
 
 import { Button } from '@/components/ui/button';
+import { TooltipButton } from '@/components/ui/tooltip-button';
 import { formatMonth, MAX_MONTH, parseDateKey } from '@/lib/dates';
 
 const arrowClassName =
@@ -47,29 +48,31 @@ export default function MonthPicker({
       </Button>
 
       <div className='inline-flex gap-2 sm:ml-auto'>
-        <Button
+        <TooltipButton
           type='button'
           variant='outline'
           size='icon'
           className={arrowClassName}
           aria-label='Previous month'
+          tooltip='Previous month'
           disabled={month <= minMonth}
           onClick={() => changeMonth(-1)}
         >
           <ChevronLeft aria-hidden='true' />
-        </Button>
+        </TooltipButton>
 
-        <Button
+        <TooltipButton
           type='button'
           variant='outline'
           size='icon'
           className={arrowClassName}
           aria-label='Next month'
+          tooltip='Next month'
           disabled={month >= MAX_MONTH}
           onClick={() => changeMonth(1)}
         >
           <ChevronRight aria-hidden='true' />
-        </Button>
+        </TooltipButton>
       </div>
     </div>
   );
