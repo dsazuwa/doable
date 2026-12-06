@@ -36,7 +36,7 @@ export default function DayPicker({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className='gap-uniform grid w-full md:grid-cols-12 md:gap-2'>
+    <div className='gap-2 grid w-full md:grid-cols-12 md:gap-2'>
       <div className='flex w-full flex-wrap items-center gap-2 md:col-span-5'>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger
@@ -95,6 +95,7 @@ export default function DayPicker({
         <Button
           type='button'
           variant='outline'
+          className='text-xs sm:text-sm'
           onClick={() => onSelect(today)}
           disabled={selectedDate === today}
         >

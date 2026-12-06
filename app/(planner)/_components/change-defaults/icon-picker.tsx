@@ -114,7 +114,7 @@ export function IconPicker({ label, color, icon, onChange }: IconPickerProps) {
                 setIconPickerOpen(false);
               }}
             >
-              <OptionIcon aria-hidden='true' strokeWidth={3} />
+              <OptionIcon aria-hidden='true' strokeWidth={2} />
             </Button>
           );
         })}

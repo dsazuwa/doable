@@ -47,7 +47,7 @@ export default function PlannerNav({ currentMonth }: PlannerNavProps) {
           className={buttonVariants({
             variant: active ? 'secondary' : 'ghost',
             className:
-              'aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary',
+              'text-xs sm:text-sm aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary',
           })}
         >
           <Icon aria-hidden='true' />

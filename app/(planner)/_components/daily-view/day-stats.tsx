@@ -86,7 +86,7 @@ function CategoryBar({
         ))}
       </div>
 
-      <span className='w-16 text-right tabular-nums'>
+      <span className='w-8 text-right tabular-nums'>
         {formatDuration(total)}
       </span>
     </div>

@@ -9,11 +9,11 @@ export default function Logo({ stacked = false }: LogoProps) {
     <span
       className={cn(
         'text-foreground inline-flex items-center font-bold tracking-tight',
-        stacked ? 'flex-col gap-6 text-4xl' : 'gap-2 text-2xl',
+        stacked ? 'flex-col gap-6 text-4xl' : 'gap-2 text-xl sm:text-2xl',
       )}
     >
       <Sun
-        className={cn('text-primary', stacked ? 'size-8' : 'size-9')}
+        className={cn('text-primary', stacked ? 'size-8' : 'size-7 sm:size-9')}
         aria-hidden='true'
       />
 

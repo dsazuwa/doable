@@ -31,7 +31,7 @@ export default function MonthPicker({
   }
 
   return (
-    <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
+    <div className='flex w-full flex-wrap items-center gap-4 sm:w-auto'>
       <h1 className='font-heading text-base font-medium tabular-nums max-sm:flex-1 sm:text-xl'>
         <time dateTime={month} aria-live='polite'>
           {formatMonth(month)}
@@ -41,6 +41,7 @@ export default function MonthPicker({
       <Button
         type='button'
         variant='outline'
+        className='text-xs sm:text-sm'
         disabled={month === currentMonth}
         onClick={() => onSelect(currentMonth)}
       >
