@@ -40,7 +40,12 @@ const eslintConfig = defineConfig([
       'tailwindcss/classnames-order': 'off', // handled by Prettier
       'tailwindcss/no-custom-classname': [
         'warn',
-        { whitelist: [String.raw`custom\-*`] },
+        {
+          whitelist: [
+            String.raw`custom\-*`,
+            String.raw`data-ending-style:opacity-0\.9999`,
+          ],
+        },
       ],
     },
   },
