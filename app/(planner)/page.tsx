@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getPlannerDefaultsAction } from '@/app/actions/planner-defaults';
 import BrowserTimezoneSync from './_components/browser-timezone-sync';
 import PlannerViews from './_components/planner-views';
+import { isDemoUser } from '@/lib/demo';
 import {
   BROWSER_TIME_ZONE_COOKIE,
   getDateKey,
@@ -37,7 +38,14 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   const hasAccountTimezone = isValidTimeZone(accountTimezone);
   const timezone = resolvePlannerTimezone(accountTimezone, browserTimezone);
   const today = getDateKey(new Date(), timezone);
-  const minDate = getDateKey(new Date(user.created_at), timezone);
+
+  const demo = isDemoUser(user);
+  const accountStart = new Date(user.created_at);
+  if (demo) {
+    accountStart.setUTCDate(accountStart.getUTCDate() - 14);
+  }
+
+  const minDate = getDateKey(accountStart, demo ? 'UTC' : timezone);
   const minMonth = minDate.slice(0, 7);
 
   if (date !== undefined) {
@@ -73,6 +81,13 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   return (
     <>
       {!hasAccountTimezone && <BrowserTimezoneSync />}
+
+      {demo && (
+        <p className='bg-muted text-muted-foreground rounded-lg px-4 py-3 text-sm'>
+          <strong>Shared demo.</strong> Everyone can see your edits. Sample data
+          resets daily at midnight Lagos time.
+        </p>
+      )}
 
       <PlannerViews
         today={today}

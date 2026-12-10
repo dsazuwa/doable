@@ -10,12 +10,12 @@ Doable is a personal planner for scheduling tasks by category, tracking complete
 
 ## Routing contract
 
-| URL                 | Behavior                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| `/`                 | Daily view for today                                                                         |
-| `/?date=YYYY-MM-DD` | Daily view for a valid date. Invalid or repeated `date` redirects to `/`.                    |
-| `/?month=YYYY-MM`   | Calendar view for a valid month. Invalid or repeated `month` redirects to the current month. |
-| `/login`            | Password login. An authenticated visitor is redirected to `/`.                               |
+| URL                 | Behavior                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| `/`                 | Daily view for today                                                                           |
+| `/?date=YYYY-MM-DD` | Daily view for a valid date. Invalid or repeated `date` redirects to `/`.                      |
+| `/?month=YYYY-MM`   | Calendar view for a valid month. Invalid or repeated `month` redirects to the current month.   |
+| `/login`            | Password login and optional shared demo access. An authenticated visitor is redirected to `/`. |
 
 If both `date` and `month` are present, `date` takes precedence. A valid date redirects to a date-only URL, and an invalid date redirects to `/`.
 
@@ -45,15 +45,15 @@ Next.js Proxy refreshes Supabase sessions as needed on requests to `/` and `/log
 
 ## Getting started
 
-You need Node.js 22 or later, npm, and access to the separate `supabase-labs` repository. For a local database, install the [Supabase CLI](https://supabase.com/docs/guides/local-development) and run Docker.
+You need Node.js 22 or later, npm, and access to the [supabase-labs repository](https://github.com/dsazuwa/supabase-labs). For a local database, install the [Supabase CLI](https://supabase.com/docs/guides/local-development) and run Docker.
 
 ### 1. Set up Supabase from `supabase-labs`
 
-The migrations live in `supabase/migrations` in the `supabase-labs` repository. With `supabase-labs` checked out beside the Doable frontend checkout, run these from the frontend directory.
+The Doable migrations live in `supabase/migrations` in `supabase-labs`. Clone that repository and run these commands from its root.
 
 ```bash
-cd ../supabase-labs
 supabase start
+supabase migration up
 supabase status
 ```
 
@@ -86,6 +86,32 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) and log in. Restart the development server after changing `.env.local`.
+
+### 3. Enable the shared demo (optional)
+
+Apply the Doable demo migration. It schedules the reset through [Supabase Cron](https://supabase.com/docs/guides/cron). In Studio, create and confirm a dedicated email/password Auth user for the demo. Copy that new user's UUID and run the following in the SQL Editor as the database administrator. The demo flag opts this account into deletion and replacement of its planner data every day.
+
+```sql
+BEGIN;
+
+UPDATE auth.users
+SET raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+  || '{"doable_demo": true}'::jsonb
+WHERE id = 'REPLACE_WITH_NEW_DEMO_USER_UUID'::uuid;
+
+SELECT doable.reset_demo_planners();
+
+COMMIT;
+```
+
+Set the demo credentials in `.env.local` and restart the development server. For Vercel, add them under **Settings → Environment Variables → Production** and redeploy.
+
+```dotenv
+DOABLE_DEMO_EMAIL=your_demo_account_email
+DOABLE_DEMO_PASSWORD=your_demo_account_password
+```
+
+The login page shows **Try the demo** when both settings are present. Visitors share one editable planner with a four-hour target, five categories, and sample schedules spanning the previous two weeks through the next three days. The reset occurs at midnight in Africa/Lagos. The job retries every five minutes if the database is temporarily unavailable or busy. Running the reset function again on the same day preserves visitor edits.
 
 ## UI setup
 
