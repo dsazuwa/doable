@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { getDemoCredentials } from '@/lib/demo';
 import { createClient } from '@/lib/supabase/server';
 
 import LoginForm from './login-form';
@@ -15,5 +16,10 @@ export default async function LoginPage() {
     redirect('/');
   }
 
-  return <LoginForm displayName={process.env.DOABLE_LOGIN_NAME?.trim()} />;
+  return (
+    <LoginForm
+      displayName={process.env.DOABLE_LOGIN_NAME?.trim()}
+      demoAvailable={Boolean(getDemoCredentials())}
+    />
+  );
 }

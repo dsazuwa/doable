@@ -3,19 +3,26 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useActionState, useState } from 'react';
 
-import { loginWithPassword } from '@/app/actions/login';
+import { loginAsDemo, loginWithPassword } from '@/app/actions/login';
 import Logo from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-type LoginFormProps = { displayName?: string };
+type LoginFormProps = { displayName?: string; demoAvailable: boolean };
 
-export default function LoginForm({ displayName }: LoginFormProps) {
+export default function LoginForm({
+  displayName,
+  demoAvailable,
+}: LoginFormProps) {
   const [state, login, pending] = useActionState(loginWithPassword, {
     error: undefined,
   });
+  const [demoState, demoLogin, demoPending] = useActionState(loginAsDemo, {
+    error: undefined,
+  });
   const [showPassword, setShowPassword] = useState(false);
+  const signingIn = pending || demoPending;
 
   return (
     <main className='bg-muted/50 flex flex-1 items-center justify-center px-4 py-10 sm:px-6'>
@@ -44,7 +51,7 @@ export default function LoginForm({ displayName }: LoginFormProps) {
                 autoComplete='current-password'
                 autoFocus
                 required
-                disabled={pending}
+                disabled={signingIn}
                 className='focus-visible:outline-ring h-12 pr-14 focus-visible:outline-2 focus-visible:outline-offset-2'
               />
 
@@ -55,7 +62,7 @@ export default function LoginForm({ displayName }: LoginFormProps) {
                 className='text-muted-foreground absolute inset-y-0 right-0 size-12'
                 aria-controls='password'
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                disabled={pending}
+                disabled={signingIn}
                 onClick={() => setShowPassword((visible) => !visible)}
               >
                 {showPassword ? (
@@ -73,10 +80,42 @@ export default function LoginForm({ displayName }: LoginFormProps) {
             </p>
           )}
 
-          <Button type='submit' disabled={pending} className='h-12 w-full'>
+          <Button type='submit' disabled={signingIn} className='h-12 w-full'>
             {pending ? 'Logging in…' : 'Log in'}
           </Button>
         </form>
+
+        {demoAvailable && (
+          <form
+            action={demoLogin}
+            className='mt-4 space-y-4'
+            aria-label='Try the demo'
+          >
+            <div className='text-muted-foreground before:bg-border after:bg-border flex items-center gap-3 text-sm before:h-px before:flex-1 after:h-px after:flex-1'>
+              or
+            </div>
+
+            <p id='demo-description' className='text-muted-foreground text-sm'>
+              Explore a sample planner. No password needed.
+            </p>
+
+            <Button
+              type='submit'
+              variant='outline'
+              disabled={signingIn}
+              aria-describedby='demo-description'
+              className='border-primary text-primary dark:border-primary dark:text-foreground h-12 w-full'
+            >
+              {demoPending ? 'Opening demo…' : 'Try the demo'}
+            </Button>
+
+            {demoState.error && (
+              <p role='alert' className='text-destructive text-sm'>
+                {demoState.error}
+              </p>
+            )}
+          </form>
+        )}
       </div>
     </main>
   );
