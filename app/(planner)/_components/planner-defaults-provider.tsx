@@ -6,8 +6,7 @@ import type { readPlannerDefaults } from '../_lib/read-planner-defaults';
 
 type PlannerDefaultsResult = Awaited<ReturnType<typeof readPlannerDefaults>>;
 
-type PlannerDefaultsContextValue = {
-  result: PlannerDefaultsResult;
+type PlannerDefaultsDialogContextValue = {
   dialogOpen: boolean;
   dialogOpenedAt: Date | undefined;
   setDialogOpen: (open: boolean) => void;
@@ -19,7 +18,11 @@ type PlannerDefaultsDialogState = {
 };
 
 const PlannerDefaultsContext = createContext<
-  PlannerDefaultsContextValue | undefined
+  PlannerDefaultsResult | undefined
+>(undefined);
+
+const PlannerDefaultsDialogContext = createContext<
+  PlannerDefaultsDialogContextValue | undefined
 >(undefined);
 
 type PlannerDefaultsProviderProps = {
@@ -31,6 +34,14 @@ export function PlannerDefaultsProvider({
   result,
   children,
 }: PlannerDefaultsProviderProps) {
+  return (
+    <PlannerDefaultsContext.Provider value={result}>
+      <PlannerDefaultsDialogProvider>{children}</PlannerDefaultsDialogProvider>
+    </PlannerDefaultsContext.Provider>
+  );
+}
+
+function PlannerDefaultsDialogProvider({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<PlannerDefaultsDialogState>({
     open: false,
   });
@@ -41,20 +52,19 @@ export function PlannerDefaultsProvider({
   }
 
   return (
-    <PlannerDefaultsContext.Provider
+    <PlannerDefaultsDialogContext.Provider
       value={{
-        result,
         dialogOpen: dialog.open,
         dialogOpenedAt: dialog.openedAt,
         setDialogOpen,
       }}
     >
       {children}
-    </PlannerDefaultsContext.Provider>
+    </PlannerDefaultsDialogContext.Provider>
   );
 }
 
-function usePlannerDefaultsContext() {
+export function usePlannerDefaults() {
   const result = useContext(PlannerDefaultsContext);
 
   if (result === undefined) {
@@ -64,10 +74,12 @@ function usePlannerDefaultsContext() {
   return result;
 }
 
-export function usePlannerDefaults() {
-  return usePlannerDefaultsContext().result;
-}
-
 export function usePlannerDefaultsDialog() {
-  return usePlannerDefaultsContext();
+  const dialog = useContext(PlannerDefaultsDialogContext);
+
+  if (dialog === undefined) {
+    throw new Error('Planner defaults dialog requires a PlannerDefaultsProvider.');
+  }
+
+  return dialog;
 }

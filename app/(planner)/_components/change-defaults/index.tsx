@@ -18,7 +18,10 @@ import { Separator } from '@/components/ui/separator';
 import { TooltipButton } from '@/components/ui/tooltip-button';
 import { focusNextFieldOnEnter } from '@/lib/form-navigation';
 import { useBrowserTimezone } from '@/hooks/use-browser-timezone';
-import { usePlannerDefaultsDialog } from '../planner-defaults-provider';
+import {
+  usePlannerDefaults,
+  usePlannerDefaultsDialog,
+} from '../planner-defaults-provider';
 import type { PlannerCategory, TaskCategory } from '@/lib/types';
 import { ArchivedCategories } from './archived-categories';
 import { CategoryField } from './category-field';
@@ -38,12 +41,8 @@ type DefaultsFormState = {
 };
 
 export default function ChangeDefaultsDialog() {
-  const {
-    result: defaultsResult,
-    dialogOpen,
-    dialogOpenedAt,
-    setDialogOpen,
-  } = usePlannerDefaultsDialog();
+  const defaultsResult = usePlannerDefaults();
+  const { dialogOpen, dialogOpenedAt, setDialogOpen } = usePlannerDefaultsDialog();
   const browserTimezone = useBrowserTimezone();
 
   const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
