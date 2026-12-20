@@ -1,18 +1,18 @@
-import { cookies } from 'next/headers';
 import { Suspense, type ReactNode } from 'react';
 
-import { getPlannerDefaultsAction } from '@/app/actions/planner-defaults';
 import {
   BROWSER_TIME_ZONE_COOKIE,
   getDateKey,
   resolvePlannerTimezone,
 } from '@/lib/dates';
 
+import { getPlannerRequestSession } from '@/lib/supabase/server';
+
 import AppBar from './_components/layout/app-bar';
 import Footer from './_components/layout/footer';
-
 import { PlannerDefaultsProvider } from './_components/planner-defaults-provider';
 import PlannerSkeleton from './_components/planner-skeleton';
+import { readPlannerDefaults } from './_lib/read-planner-defaults';
 
 export default function PlannerLayout({ children }: LayoutProps<'/'>) {
   return (
@@ -23,9 +23,9 @@ export default function PlannerLayout({ children }: LayoutProps<'/'>) {
 }
 
 async function PlannerLayoutContent({ children }: { children: ReactNode }) {
-  const [defaultsResult, cookieStore] = await Promise.all([
-    getPlannerDefaultsAction(),
-    cookies(),
+  const [defaultsResult, { cookieStore }] = await Promise.all([
+    readPlannerDefaults(),
+    getPlannerRequestSession(),
   ]);
 
   const timezone = resolvePlannerTimezone(

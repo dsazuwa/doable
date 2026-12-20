@@ -1,10 +1,5 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { getPlannerDefaultsAction } from '@/app/actions/planner-defaults';
-import BrowserTimezoneSync from './_components/browser-timezone-sync';
-import PlannerViews from './_components/planner-views';
-import { isDemoUser } from '@/lib/demo';
 import {
   BROWSER_TIME_ZONE_COOKIE,
   getDateKey,
@@ -13,25 +8,29 @@ import {
   isValidTimeZone,
   resolvePlannerTimezone,
 } from '@/lib/dates';
+import { isDemoUser } from '@/lib/demo';
 import {
   getDailySchedule,
   getPlanSummaryByMonth,
 } from '@/lib/supabase/queries';
-import { createClient } from '@/lib/supabase/server';
+import { getPlannerRequestSession } from '@/lib/supabase/server';
+import BrowserTimezoneSync from './_components/browser-timezone-sync';
+import PlannerViews from './_components/planner-views';
+import { readPlannerDefaults } from './_lib/read-planner-defaults';
 
 export default async function Home({ searchParams }: PageProps<'/'>) {
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ cookieStore, supabase, auth }, { date, month }, defaultsResult] =
+    await Promise.all([
+      getPlannerRequestSession(),
+      searchParams,
+      readPlannerDefaults(),
+    ]);
+  const { user } = auth.data;
 
-  if (!user) {
+  if (auth.error || !user) {
     redirect('/login');
   }
 
-  const { date, month } = await searchParams;
-  const defaultsResult = await getPlannerDefaultsAction();
   const accountTimezone =
     'data' in defaultsResult ? defaultsResult.data?.timezone : undefined;
   const browserTimezone = cookieStore.get(BROWSER_TIME_ZONE_COOKIE)?.value;

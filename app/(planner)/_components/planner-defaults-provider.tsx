@@ -2,11 +2,9 @@
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-import type { getPlannerDefaultsAction } from '@/app/actions/planner-defaults';
+import type { readPlannerDefaults } from '../_lib/read-planner-defaults';
 
-type PlannerDefaultsResult = Awaited<
-  ReturnType<typeof getPlannerDefaultsAction>
->;
+type PlannerDefaultsResult = Awaited<ReturnType<typeof readPlannerDefaults>>;
 
 type PlannerDefaultsContextValue = {
   result: PlannerDefaultsResult;
