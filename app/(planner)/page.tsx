@@ -90,6 +90,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
       )}
 
       <PlannerViews
+        key={user.id}
         today={today}
         minDate={minDate}
         selectedDate={selectedDate}

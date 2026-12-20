@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { getDailySummary } from '@/lib/daily-summary';
 import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import LoadError from '../load-error';
+import { DayContentSkeleton } from '../planner-skeleton';
 import {
   usePlannerDefaults,
   usePlannerDefaultsDialog,
@@ -15,7 +16,8 @@ type DailyViewProps = {
   selectedDate: string;
   today: string;
   minDate: string;
-  scheduleResult: DailyScheduleResult;
+  scheduleResult: DailyScheduleResult | undefined;
+  isLoading?: boolean;
   onRetry: () => void;
   onSelectDate: (date: string) => void;
 };
@@ -27,8 +29,9 @@ export default function DailyView({
   onSelectDate,
   onRetry,
   scheduleResult,
+  isLoading = false,
 }: DailyViewProps) {
-  const { data: schedule, error: scheduleError } = scheduleResult;
+  const { data: schedule, error: scheduleError } = scheduleResult ?? {};
   const defaultsResult = usePlannerDefaults();
   const defaults = 'data' in defaultsResult ? defaultsResult.data : undefined;
   const savedPlan = schedule?.plan;
@@ -38,13 +41,32 @@ export default function DailyView({
   const loadError =
     scheduleError ?? (savedPlan ? undefined : defaultsResult.error);
 
-  if (!loadError && !settings) return <PlannerSetup />;
+  if (!isLoading && !loadError && !settings) return <PlannerSetup />;
 
-  const plan = {
-    date: selectedDate,
-    targetMinutes: settings?.targetMinutes,
-    tasks: schedule?.tasks ?? [],
-  };
+  let content;
+  if (isLoading) {
+    content = <DayContentSkeleton />;
+  } else if (loadError) {
+    content = <LoadError message={loadError} onRetry={onRetry} />;
+  } else if (settings) {
+    const plan = {
+      date: selectedDate,
+      targetMinutes: settings.targetMinutes,
+      tasks: schedule?.tasks ?? [],
+    };
+
+    content = (
+      <>
+        <DayStats summary={getDailySummary(plan, categories)} />
+
+        <DailyContent
+          plan={plan}
+          categories={categories}
+          timezone={settings.timezone}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -55,21 +77,7 @@ export default function DailyView({
         minDate={minDate}
       />
 
-      {loadError ? (
-        <LoadError message={loadError} onRetry={onRetry} />
-      ) : (
-        settings && (
-          <>
-            <DayStats summary={getDailySummary(plan, categories)} />
-
-            <DailyContent
-              plan={plan}
-              categories={categories}
-              timezone={settings.timezone}
-            />
-          </>
-        )
-      )}
+      {content}
     </>
   );
 }

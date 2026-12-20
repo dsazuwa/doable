@@ -2,11 +2,13 @@ import Check from 'lucide-react/icons/check';
 
 import type { PlanSummaryByMonth } from '@/lib/types';
 import LoadError from '../load-error';
+import { MonthContentSkeleton } from '../planner-skeleton';
 import CalendarPanel from './calendar-panel';
 import MonthPicker from './month-picker';
 
 type CalendarViewProps = {
   month: string;
+  isLoading?: boolean;
   today: string;
   minDate: string;
   lastOpenedDay: string | undefined;
@@ -25,7 +27,41 @@ export default function CalendarView({
   onSelectMonth,
   onSelectDate,
   onRetry,
+  isLoading = false,
 }: CalendarViewProps) {
+  let content;
+  if (isLoading) {
+    content = <MonthContentSkeleton />;
+  } else if (summary) {
+    content = (
+      <>
+        <MonthStats
+          daysPlanned={summary.daysPlanned}
+          targetsMet={summary.targetsMet}
+          completedTasks={summary.completedTasks}
+        />
+
+        <CalendarLegend />
+
+        <CalendarPanel
+          month={month}
+          daySummaries={summary.daySummaries}
+          today={today}
+          selectedDate={lastOpenedDay}
+          minDate={minDate}
+          onSelectDate={onSelectDate}
+        />
+      </>
+    );
+  } else {
+    content = (
+      <LoadError
+        message='Unable to load the selected month.'
+        onRetry={onRetry}
+      />
+    );
+  }
+
   return (
     <>
       <MonthPicker
@@ -35,31 +71,7 @@ export default function CalendarView({
         minDate={minDate}
       />
 
-      {summary ? (
-        <>
-          <MonthStats
-            daysPlanned={summary.daysPlanned}
-            targetsMet={summary.targetsMet}
-            completedTasks={summary.completedTasks}
-          />
-
-          <CalendarLegend />
-
-          <CalendarPanel
-            month={month}
-            daySummaries={summary.daySummaries}
-            today={today}
-            selectedDate={lastOpenedDay}
-            minDate={minDate}
-            onSelectDate={onSelectDate}
-          />
-        </>
-      ) : (
-        <LoadError
-          message='Unable to load the selected month.'
-          onRetry={onRetry}
-        />
-      )}
+      {content}
     </>
   );
 }

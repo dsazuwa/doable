@@ -1,12 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 
 import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import type { PlanSummaryByMonth } from '@/lib/types';
 import CalendarView from './calendar-view';
 import DailyView from './daily-view';
+
+type PlannerDestination = {
+  date: string;
+  month: string | undefined;
+};
 
 type PlannerViewsProps = {
   today: string;
@@ -26,6 +31,11 @@ export default function PlannerViews({
   dailySchedule,
 }: PlannerViewsProps) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [destination, setDestination] = useOptimistic<PlannerDestination>({
+    date: selectedDate,
+    month: selectedMonth,
+  });
   const [lastOpenedDay, setLastOpenedDay] = useState(
     selectedMonth ? undefined : selectedDate,
   );
@@ -35,35 +45,47 @@ export default function PlannerViews({
   }
 
   function selectDate(date: string) {
-    return router.push(date === today ? '/' : `/?date=${date}`, {
-      scroll: false,
+    if (!destination.month && date === destination.date) return;
+
+    startTransition(() => {
+      setDestination({ date, month: undefined });
+      router.push(date === today ? '/' : `/?date=${date}`, {
+        scroll: false,
+      });
     });
   }
 
   function selectMonth(month: string) {
-    return router.push(`/?month=${month}`, { scroll: false });
+    if (month === destination.month) return;
+
+    startTransition(() => {
+      setDestination({ date: destination.date, month });
+      router.push(`/?month=${month}`, { scroll: false });
+    });
   }
 
   return (
-    <div className='gap-planner flex w-full flex-1 flex-col pb-planner'>
-      {selectedMonth ? (
+    <div className='gap-planner pb-planner flex w-full flex-1 flex-col'>
+      {destination.month ? (
         <CalendarView
-          month={selectedMonth}
+          month={destination.month}
           today={today}
           minDate={minDate}
           lastOpenedDay={lastOpenedDay}
           summary={calendarSummary}
+          isLoading={isPending}
           onSelectMonth={selectMonth}
           onSelectDate={selectDate}
           onRetry={() => router.refresh()}
         />
       ) : (
-        dailySchedule && (
+        (dailySchedule || isPending) && (
           <DailyView
-            selectedDate={selectedDate}
+            selectedDate={destination.date}
             today={today}
             minDate={minDate}
             scheduleResult={dailySchedule}
+            isLoading={isPending}
             onSelectDate={selectDate}
             onRetry={() => router.refresh()}
           />
