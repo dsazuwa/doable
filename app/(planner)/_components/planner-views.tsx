@@ -1,12 +1,19 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useOptimistic, useState, useTransition } from 'react';
 
 import type { DailyScheduleResult } from '@/lib/supabase/queries';
 import type { PlanSummaryByMonth } from '@/lib/types';
-import CalendarView from './calendar-view';
-import DailyView from './daily-view';
+import { DayContentSkeleton, MonthContentSkeleton } from './planner-skeleton';
+
+const CalendarView = dynamic(() => import('./calendar-view'), {
+  loading: MonthContentSkeleton,
+});
+const DailyView = dynamic(() => import('./daily-view'), {
+  loading: DayContentSkeleton,
+});
 
 type PlannerDestination = {
   date: string;
