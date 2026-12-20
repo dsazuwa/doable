@@ -9,7 +9,6 @@ import {
   DayPicker,
   getDefaultClassNames,
   type DayButton,
-  type Locale,
 } from 'react-day-picker';
 
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -163,9 +162,7 @@ function Calendar({
 
           return <ChevronDown className={cn('size-4', className)} {...props} />;
         },
-        DayButton: ({ ...props }) => (
-          <CalendarDayButton locale={locale} {...props} />
-        ),
+        DayButton: CalendarDayButton,
         WeekNumber: ({ children, ...props }) => {
           return (
             <td {...props}>
@@ -182,17 +179,12 @@ function Calendar({
   );
 }
 
-type CalendarDayButtonProps = ComponentProps<typeof DayButton> & {
-  locale?: Partial<Locale>;
-};
-
 function CalendarDayButton({
   className,
   day,
   modifiers,
-  locale,
   ...props
-}: CalendarDayButtonProps) {
+}: ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames();
 
   const ref = useRef<HTMLButtonElement>(null);
@@ -203,7 +195,7 @@ function CalendarDayButton({
   return (
     <button
       aria-current={modifiers.today ? 'date' : undefined}
-      data-day={day.date.toLocaleDateString(locale?.code)}
+      data-day={day.isoDate}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

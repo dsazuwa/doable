@@ -4,10 +4,9 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 export function useMediaQuery(query: string, serverMatches = false): boolean {
   const { subscribe, getSnapshot } = useMemo(() => {
-    const mediaQuery = globalThis.matchMedia?.(query);
-
     return {
       subscribe(onChange: () => void) {
+        const mediaQuery = globalThis.matchMedia?.(query);
         mediaQuery?.addEventListener('change', onChange);
 
         return () => {
@@ -16,7 +15,7 @@ export function useMediaQuery(query: string, serverMatches = false): boolean {
       },
 
       getSnapshot() {
-        return mediaQuery?.matches ?? serverMatches;
+        return globalThis.matchMedia?.(query).matches ?? serverMatches;
       },
     };
   }, [query, serverMatches]);
