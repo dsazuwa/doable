@@ -31,7 +31,9 @@ export function resolvePlannerTimezone(
 
 /** Convert an instant to a date key in the planner's timezone. */
 export function getDateKey(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat('en-GB', {
+  const parts = new Intl.DateTimeFormat(PLANNER_LOCALE, {
+    calendar: 'gregory',
+    numberingSystem: 'latn',
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -42,7 +44,9 @@ export function getDateKey(date: Date, timeZone: string): string {
     return parts.find((value) => value.type === type)!.value;
   }
 
-  return `${part('year')}-${part('month')}-${part('day')}`;
+  const year = part('year').padStart(4, '0');
+
+  return `${year}-${part('month')}-${part('day')}`;
 }
 
 /** UTC is used only as a calendar arithmetic carrier, not a planner instant. */
